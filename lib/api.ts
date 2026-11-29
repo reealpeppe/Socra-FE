@@ -138,6 +138,7 @@ const ERROR_TRANSLATIONS: Record<string, string> = {
   "Invalid session": "La sessione è scaduta. Accedi di nuovo.",
   "Invalid user": "Account non disponibile.",
   "Invalid credentials": "Username, email o password non corretti.",
+  "Password must be at least 8 characters": "La password deve contenere almeno 8 caratteri.",
   "Password must be at least 10 characters": "La password deve contenere almeno 10 caratteri.",
   "Password must contain letters and numbers": "La password deve contenere almeno una lettera e un numero.",
   "Account is not active": "L’account non è attivo.",

@@ -89,10 +89,16 @@ test("password recovery is nonenumerating and reset consumes only fragment token
   await expect(page.getByRole("status")).toContainText("Se esiste un account");
   await page.goto("/reset-password#token=local-reset-token");
   await expect.poll(() => new URL(page.url()).hash).toBe("");
-  await page.getByLabel("Nuova password", { exact: true }).fill("ChangedPass123");
+  const newPassword = page.getByLabel("Nuova password", { exact: true });
+  await expect(newPassword).toHaveAttribute("minlength", "8");
+  await newPassword.fill("Reset12");
+  expect(await newPassword.evaluate(input => (input as HTMLInputElement).validity.valid)).toBe(false);
+  await page.getByRole("button", { name: "Salva nuova password" }).click();
+  expect(reset).toBeUndefined();
+  await newPassword.fill("Reset123");
   await page.getByRole("button", { name: "Salva nuova password" }).click();
   await expect(page.getByRole("status")).toContainText("Password aggiornata");
-  expect(reset).toEqual({ token: "local-reset-token", password: "ChangedPass123" });
+  expect(reset).toEqual({ token: "local-reset-token", password: "Reset123" });
 });
 
 test("profile edits name bio and optional photo without claiming a disabled email was sent", async ({ page, context, baseURL }) => {

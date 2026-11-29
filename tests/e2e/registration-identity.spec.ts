@@ -32,7 +32,10 @@ test("complete registration rejects mismatched passwords before submitting and e
   await page.getByLabel("Cognome", { exact: true }).fill("Rossi");
   await page.getByLabel("Username", { exact: true }).fill("giulia_etf");
   await page.getByLabel("Email", { exact: true }).fill(user.email);
-  await page.getByLabel("Password", { exact: true }).fill("StrongPass123");
+  const password = page.getByLabel("Password", { exact: true });
+  await expect(password).toHaveAttribute("minlength", "8");
+  await expect(page.getByLabel("Conferma password", { exact: true })).toHaveAttribute("minlength", "8");
+  await password.fill("Sample12");
   await page.getByLabel("Conferma password", { exact: true }).fill("DifferentPass123");
   await page.getByLabel(/almeno 18 anni/).check();
   await page.getByRole("button", { name: "Crea account", exact: true }).click();
@@ -40,14 +43,14 @@ test("complete registration rejects mismatched passwords before submitting and e
   expect(calls).toBe(0);
   await expect(page.getByText(/nome e cognome.*privati/i)).toBeVisible();
   await page.screenshot({ path: test.info().outputPath("registrazione.png"), fullPage: true });
-  await page.getByLabel("Conferma password", { exact: true }).fill("StrongPass123");
+  await page.getByLabel("Conferma password", { exact: true }).fill("Sample12");
   await page.getByRole("button", { name: "Crea account", exact: true }).click();
   await expect(page).toHaveURL(/\/onboarding/);
   expect(payload).toEqual({
     first_name: "Giulia", last_name: "Rossi", username: "giulia_etf",
-    email: user.email, password: "StrongPass123", password_confirmation: "StrongPass123", consent_essential: true,
+    email: user.email, password: "Sample12", password_confirmation: "Sample12", consent_essential: true,
   });
-  expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain("StrongPass123");
+  expect(await page.evaluate(() => JSON.stringify({ ...localStorage }))).not.toContain("Sample12");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 

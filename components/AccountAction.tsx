@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Brand } from "@/components/Brand";
 import { accountPost, ClientApiError } from "@/lib/api";
+import { MIN_PASSWORD_LENGTH, PASSWORD_HINT, PASSWORD_PATTERN } from "@/lib/password-policy";
 import styles from "@/app/(public)/login/auth.module.css";
 import { EmailVerificationFlow } from "@/components/EmailVerificationFlow";
 
@@ -64,7 +65,7 @@ function RecoveryAction({ action }: { action: Action }) {
           : action !== "forgot" && !hasToken ? <p className={styles.error} role="alert">Link non valido o incompleto. {action === "reset" ? "Richiedi un nuovo link di recupero." : "Richiedi un nuovo link dalle impostazioni del tuo account."}</p>
           : <form method="post" onSubmit={submit} className={styles.form}>
             {action === "forgot" ? <div className={styles.field}><label className={styles.label} htmlFor="recovery-email">Email</label><input className={styles.input} id="recovery-email" type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} disabled={busy} /></div> : null}
-            {action === "reset" ? <div className={styles.field}><label className={styles.label} htmlFor="new-password">Nuova password</label><input className={styles.input} id="new-password" type="password" autoComplete="new-password" required minLength={10} pattern="(?=.*[A-Za-z])(?=.*[0-9]).{10,}" aria-describedby="reset-password-hint" value={password} onChange={event => setPassword(event.target.value)} disabled={busy} /><p className={styles.hint} id="reset-password-hint">Almeno 10 caratteri, con almeno una lettera e un numero.</p></div> : null}
+            {action === "reset" ? <div className={styles.field}><label className={styles.label} htmlFor="new-password">Nuova password</label><input className={styles.input} id="new-password" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH} pattern={PASSWORD_PATTERN} aria-describedby="reset-password-hint" value={password} onChange={event => setPassword(event.target.value)} disabled={busy} /><p className={styles.hint} id="reset-password-hint">{PASSWORD_HINT}</p></div> : null}
             <button className={styles.submit} type="submit" disabled={busy} aria-busy={busy}>{busy ? "Conferma in corso…" : copy[action].button}</button>
           </form>}
         <p className={styles.footerText}><Link href={prelaunch ? "/prelancio/profilo-pronto" : action === "verify" ? "/settings" : "/login?accesso=1"} className={styles.footerLink}>{prelaunch ? "Vai alla tua area" : action === "verify" ? "Vai al tuo account" : "Torna all’accesso"}</Link></p>

@@ -7,6 +7,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { Brand } from "@/components/Brand";
 import { authPost, ClientApiError } from "@/lib/api";
 import { safeInvitationReturn } from "@/lib/invitations";
+import { MIN_PASSWORD_LENGTH, PASSWORD_HINT, PASSWORD_PATTERN } from "@/lib/password-policy";
 import { invitationContextRequest } from "@/components/InvitationLanding";
 import styles from "@/app/(public)/login/auth.module.css";
 
@@ -148,12 +149,12 @@ export function RegistrationForm({ proof, emailAction, emailConfirmed = false }:
                   autoComplete="new-password"
                   className={styles.input}
                   id="password"
-                  minLength={10}
+                  minLength={MIN_PASSWORD_LENGTH}
                   name="password"
                   onChange={(event) => update("password", event.target.value)}
-                  pattern="(?=.*[A-Za-z])(?=.*[0-9]).{10,}"
+                  pattern={PASSWORD_PATTERN}
                   required
-                  title="Usa almeno 10 caratteri, con almeno una lettera e un numero."
+                  title={PASSWORD_HINT}
                   type={showPassword ? "text" : "password"}
                   value={form.password}
                 />
@@ -167,14 +168,14 @@ export function RegistrationForm({ proof, emailAction, emailConfirmed = false }:
                 </button>
               </div>
               <p className={styles.hint} id="password-hint">
-                Almeno 10 caratteri, con almeno una lettera e un numero.
+                {PASSWORD_HINT}
               </p>
             </div>
 
             <div className={styles.field}>
               <label className={styles.label} htmlFor="password_confirmation">Conferma password</label>
               <input className={styles.input} id="password_confirmation" name="password_confirmation"
-                autoComplete="new-password" type={showPassword ? "text" : "password"} required minLength={10}
+                autoComplete="new-password" type={showPassword ? "text" : "password"} required minLength={MIN_PASSWORD_LENGTH}
                 value={form.password_confirmation} onChange={event => update("password_confirmation", event.target.value)} />
             </div>
             <div className={styles.consentBox}>
