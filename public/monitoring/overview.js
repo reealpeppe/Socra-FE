@@ -11,13 +11,24 @@
   const numbers = new Intl.NumberFormat("it-IT");
   const percent = new Intl.NumberFormat("it-IT", { style: "percent", maximumFractionDigits: 1 });
   const dateFormat = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "short", timeZone: "UTC" });
+  const longDateFormat = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  const regions = new Intl.DisplayNames(["it"], { type: "region" });
+  const prelaunchSeries = [
+    { field: "emails_left", label: "Email lasciate", short: "Email", color: "bar-email" },
+    { field: "registrations", label: "Nuovi account", short: "Account", color: "bar-account" },
+  ];
+  const landingSeries = [{ field: "landings", label: "Atterraggi", short: "Atterraggi", color: "bar-account" }];
   const value = count => count == null ? "N/D" : numbers.format(count);
   const date = day => dateFormat.format(new Date(`${day}T12:00:00Z`));
   const escape = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
   let currentRequest;
+  let currentParams;
+  let countryRequest;
+  let countries;
   let expiryTimer;
   let report;
   let activeTab;
+  let selection;
   let locked = false;
 
   function count(days, field) {
@@ -67,22 +78,27 @@
     return `<p class="support">${funnel.profiles.ready ? "Tutti i profili attivi del periodo sono pronti." : "Nessun nuovo profilo attivo nel periodo."}</p>`;
   }
 
-  function trend(days) {
-    if (!days.some(day => day.emails_left != null)) return '<p class="support">Nessun dato di prelancio nel periodo.</p>';
-    const top = Math.max(1, ...days.flatMap(day => [day.emails_left ?? 0, day.registrations ?? 0]));
+  function trend(days, series, empty) {
+    if (!days.some(day => series.some(item => day[item.field] != null))) return `<p class="support">${empty}</p>`;
+    const top = Math.max(1, ...days.flatMap(day => series.map(item => day[item.field] ?? 0)));
     const column = (number, css) => `<i class="${css}" style="height:${(number ?? 0) / top * 100}%"></i>`;
-    const interval = days.length <= 7 ? 1 : 6;
+    const interval = Math.ceil(days.length / 7);
+    const wide = days.length > 31;
     const plot = days.map((day, index) => `<div class="plot-day">
-      <div class="bars" title="${date(day.date)} · ${value(day.emails_left)} email · ${value(day.registrations)} account">${column(day.emails_left, "bar-email")}${column(day.registrations, "bar-account")}</div>
+      <div class="bars" title="${date(day.date)} · ${series.map(item => `${item.label}: ${value(day[item.field])}`).join(" · ")}">${series.map(({ field, color }) => column(day[field], color)).join("")}</div>
       ${index % interval === 0 || index === days.length - 1 ? `<time datetime="${day.date}">${Number(day.date.slice(-2))}</time>` : ""}
     </div>`).join("");
     return `<figure class="chart">
-      <figcaption class="chart-key"><span><i class="bar-email"></i>Email lasciate</span><span><i class="bar-account"></i>Nuovi account</span></figcaption>
-      <div class="plot" aria-hidden="true"><div class="axis"><span>${value(top)}</span><span>0</span></div><div class="plot-days">${plot}</div></div>
+      <figcaption class="chart-key">${series.map(item => `<span><i class="${item.color}"></i>${item.label}</span>`).join("")}</figcaption>
+      <div class="plot"><div class="axis" aria-hidden="true"><span>${value(top)}</span><span>0</span></div>
+        <div class="plot-scroll"${wide ? ' tabindex="0" role="region" aria-label="Grafico scorrevole per giorno"' : ""}>
+          <div class="plot-days${days.length > 14 ? " plot-dense" : ""}" aria-hidden="true"${wide ? ` style="--chart-width:${days.length * 16}px"` : ""}>${plot}</div>
+        </div>
+      </div>
     </figure>
     <details><summary>Dati per giorno</summary>
-      <table class="chart-table"><thead><tr><th scope="col">Giorno</th><th scope="col">Email</th><th scope="col">Account</th></tr></thead><tbody>
-        ${days.map(day => `<tr><th scope="row">${date(day.date)}</th><td>${value(day.emails_left)}</td><td>${value(day.registrations)}</td></tr>`).join("")}
+      <table class="chart-table"><thead><tr><th scope="col">Giorno</th>${series.map(item => `<th scope="col">${item.short}</th>`).join("")}</tr></thead><tbody>
+        ${days.map(day => `<tr><th scope="row">${date(day.date)}</th>${series.map(item => `<td>${value(day[item.field])}</td>`).join("")}</tr>`).join("")}
       </tbody></table>
     </details>`;
   }
@@ -96,6 +112,23 @@
       outside_window: "Gli atterraggi Cloudflare sono disponibili per gli ultimi 30 giorni.",
       unavailable: "Cloudflare Analytics è temporaneamente indisponibile.",
     }[status] || "";
+  }
+
+  function countryContent(result, days) {
+    if (result === undefined) return '<p class="support" role="status">Caricamento dei Paesi…</p>';
+    const coverage = landingCoverage(result, days);
+    if (result.status !== "ok") return `<p class="support">${coverage || "Provenienza non disponibile."}</p>`;
+    const other = result.rows.filter(row => row.country && row.country !== "IT" && row.visits > 0);
+    const italy = result.rows.find(row => row.country === "IT")?.visits ?? 0;
+    const abroad = other.reduce((sum, row) => sum + row.visits, 0);
+    const unknown = result.rows.find(row => row.country === null)?.visits ?? 0;
+    const groups = [["Italia", italy], ["Estero", abroad], ["Non determinato", unknown]];
+    const top = other.slice(0, 5).map(row => ({ label: regions.of(row.country), count: row.visits }));
+    const remaining = other.slice(5).reduce((sum, row) => sum + row.visits, 0);
+    if (remaining) top.push({ label: "Altri Paesi", count: remaining });
+    return `<dl class="roles country-roles">${groups.map(([label, total]) => `<div><dt>${label}</dt><dd>${value(total)}</dd></div>`).join("")}</dl>
+      ${top.length ? `<div class="country-list"><h3>Principali Paesi esteri</h3>${bars(top, Math.max(...top.map(row => row.count)))}</div>` : ""}
+      ${coverage ? `<p class="support">${coverage}</p>` : ""}`;
   }
 
   function prelaunch({ days, funnel, cloudflare }) {
@@ -112,7 +145,7 @@
       ${panel("Dall’email all’account", "Email lasciate nel periodo, anche se l’account è stato creato dopo.", conversion(funnel))}
       ${panel("Dove si fermano i profili", "Prossimo passaggio dei nuovi account attivi nel periodo.", remainingProfiles(funnel))}
     </div>
-    ${panel("Andamento giornaliero", "", trend(days), true)}`;
+    ${panel("Andamento giornaliero", "", trend(days, prelaunchSeries, "Nessun dato di prelancio nel periodo."), true)}`;
   }
 
   function navigation({ days, cloudflare }) {
@@ -120,13 +153,17 @@
     const interactions = labeledCounts(signals, Object.fromEntries(Object.keys(signals).map(key => [key, count(days, key)])));
     const targetDays = days.filter(day => day.home_cta != null).length;
     const coverage = landingCoverage(cloudflare, days);
+    const landingDays = days.filter(day => day.home != null).map(day => ({ date: day.date, landings: day.home + day.prelaunch + day.register }));
     return `<div class="columns">
       ${panel("Pagine di ingresso", "Atterraggi stimati da Cloudflare. Una persona può tornare più volte.",
         bars(landings, Math.max(...landings.map(row => row.count ?? 0))) + (coverage ? `<p class="support">${coverage}</p>` : ""))}
       ${panel("Interazioni verso l’iscrizione", "Totali anonimi dei singoli eventi.",
         bars(interactions, Math.max(...interactions.map(row => row.count ?? 0))) +
         (targetDays < days.length ? `<p class="support">${targetDays ? `${targetDays} giorni con segnali registrati su ${days.length}.` : "Nessun segnale disponibile nel periodo."}</p>` : ""))}
-    </div>`;
+    </div>
+    ${panel("Atterraggi per giorno", "Totale delle tre pagine nei giorni coperti da Cloudflare.", trend(landingDays, landingSeries, "Nessun dato sugli atterraggi nel periodo."), true)}
+    ${panel("Provenienza per Paese", "Stima Cloudflare basata sugli IP. Per riconoscere i bot servono segnali dedicati.",
+      `<div id="country-content">${countryContent(countries, days)}</div>`, true)}`;
   }
 
   function registration({ funnel }) {
@@ -149,7 +186,7 @@
     for (const link of tabsLinks) {
       if (link.dataset.tab === activeTab) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
-      link.href = `?tab=${link.dataset.tab}&range=${$("range").value}`;
+      link.href = `?${locationParams(link.dataset.tab)}`;
     }
     if (report) $("report").innerHTML = views[activeTab](report);
   }
@@ -160,8 +197,10 @@
   }
 
   function expire() {
+    if (locked) return;
     locked = true;
     report = null;
+    countries = undefined;
     currentRequest?.abort();
     clearTimeout(expiryTimer);
     $("report").replaceChildren();
@@ -169,26 +208,57 @@
     location.replace("/admin/monitoraggio/verifica");
   }
 
+  async function loadCountries() {
+    const request = currentRequest;
+    if (locked || !request || request === countryRequest || activeTab !== "navigazione") return;
+    countryRequest = request;
+    try {
+      const response = await fetch(`/api/monitoring/traffic/countries?${currentParams}`, { cache: "no-store", signal: request.signal });
+      if (request !== currentRequest || locked) return;
+      if (response.status === 401 || response.status === 403) return expire();
+      if (!response.ok) throw new Error();
+      const result = await response.json();
+      if (request !== currentRequest || locked) return;
+      countries = result;
+    } catch {
+      if (request !== currentRequest || locked) return;
+      countries = { status: "unavailable" };
+    }
+    if ($("country-content") && report) $("country-content").innerHTML = countryContent(countries, report.days);
+  }
+
+  function lastDays(length) {
+    const today = new Date();
+    const since = new Date(today);
+    since.setUTCDate(since.getUTCDate() - length + 1);
+    return { start: since.toISOString().slice(0, 10), end: today.toISOString().slice(0, 10) };
+  }
+
+  function period() {
+    if (selection.range !== "custom") return lastDays(Number(selection.range));
+    return { start: selection.start, end: selection.end };
+  }
+
   async function load() {
     if (locked) return;
     currentRequest?.abort();
     const controller = currentRequest = new AbortController();
-    const today = new Date();
-    const since = new Date(today);
-    since.setUTCDate(since.getUTCDate() - Number($("range").value) + 1);
-    const start = since.toISOString().slice(0, 10);
-    const end = today.toISOString().slice(0, 10);
-    const params = new URLSearchParams({ start, end });
-    $("period").textContent = `${date(start)} – ${date(end)} · oggi parziale (UTC)`;
+    const { start, end } = period();
+    const params = currentParams = new URLSearchParams({ start, end });
+    const dateLabel = selection.range === "custom" ? day => longDateFormat.format(new Date(`${day}T12:00:00Z`)) : date;
+    $("period").textContent = `${dateLabel(start)} – ${dateLabel(end)} · ${end === lastDays(1).end ? "oggi parziale (UTC)" : "UTC"}`;
     $("report").innerHTML = '<p class="loading">Caricamento dei dati…</p>';
     $("report").setAttribute("aria-busy", "true");
     $("export").hidden = true;
     $("refresh").disabled = true;
     report = null;
+    countries = undefined;
     showStatus();
+    void loadCountries();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
       const response = await fetch(`/api/monitoring/traffic?${params}`, { cache: "no-store", signal: controller.signal });
+      if (controller !== currentRequest || locked) return;
       if (response.status === 401 || response.status === 403) return expire();
       if (!response.ok) throw new Error();
       const result = await response.json();
@@ -215,14 +285,44 @@
     }
   }
 
-  function selectTab(params) {
+  function validDates(start, end) {
+    const stamp = day => {
+      if (!day || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(day) || day.startsWith("0000")) return NaN;
+      const parsed = new Date(`${day}T00:00:00Z`);
+      return Number.isFinite(+parsed) && parsed.toISOString().slice(0, 10) === day ? +parsed : NaN;
+    };
+    const distance = stamp(end) - stamp(start);
+    return distance >= 0 && distance < 366 * 86400000 && end <= lastDays(1).end;
+  }
+
+  function dateControls(visible) {
+    $("custom-dates").hidden = !visible;
+    $("range-error").hidden = true;
+    if (!visible) return;
+    const { start, end } = period();
+    $("start").value = start;
+    $("end").value = end;
+    $("start").max = $("end").max = lastDays(1).end;
+  }
+
+  function readLocation(params) {
     const tab = params.get("tab");
     activeTab = Object.hasOwn(tabs, tab) ? tab : "prelancio";
-    $("range").value = params.get("range") === "30" ? "30" : "7";
+    const range = params.get("range");
+    const start = params.get("start");
+    const end = params.get("end");
+    selection = range === "custom" && validDates(start, end) ? { range, start, end } : { range: range === "30" ? "30" : "7" };
+    $("range").value = selection.range;
+    dateControls(selection.range === "custom");
+  }
+
+  function locationParams(tab = activeTab) {
+    return new URLSearchParams({ tab, ...selection });
   }
 
   function updateLocation() {
-    history.pushState(null, "", `?tab=${activeTab}&range=${$("range").value}`);
+    const search = `?${locationParams()}`;
+    if (location.search !== search) history.pushState(null, "", search);
   }
 
   for (const link of tabsLinks) {
@@ -233,11 +333,35 @@
         activeTab = link.dataset.tab;
         updateLocation();
         render();
+        void loadCountries();
       }
     });
   }
 
-  $("range").addEventListener("change", () => { updateLocation(); render(); void load(); });
+  $("range").addEventListener("change", () => {
+    const range = $("range").value;
+    dateControls(range === "custom");
+    if (range === "custom" || range === selection.range) return;
+    selection = { range };
+    updateLocation();
+    render();
+    void load();
+  });
+  $("custom-dates").addEventListener("submit", event => {
+    event.preventDefault();
+    const start = $("start").value;
+    const end = $("end").value;
+    if (!validDates(start, end)) {
+      $("range-error").hidden = false;
+      $("range-error").textContent = "Scegli date valide in ordine, fino a oggi e per un massimo di 366 giorni.";
+      return;
+    }
+    $("range-error").hidden = true;
+    selection = { range: "custom", start, end };
+    updateLocation();
+    render();
+    void load();
+  });
   $("refresh").addEventListener("click", load);
   $("lock").addEventListener("click", async () => {
     $("lock").disabled = true;
@@ -253,14 +377,15 @@
     }
   });
   addEventListener("popstate", () => {
-    const range = $("range").value;
-    selectTab(new URLSearchParams(location.search));
+    const previous = locationParams("");
+    readLocation(new URLSearchParams(location.search));
     render();
-    if (range !== $("range").value) void load();
+    if (String(previous) !== String(locationParams(""))) void load();
+    else void loadCountries();
   });
   addEventListener("storage", event => { if (event.key === "socra-session-change") expire(); });
   addEventListener("pageshow", event => { if (event.persisted) expire(); });
-  selectTab(new URLSearchParams(location.search));
+  readLocation(new URLSearchParams(location.search));
   render();
   void load();
 })();

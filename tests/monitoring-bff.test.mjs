@@ -76,12 +76,21 @@ test('CSV keeps UTF-8 BOM, accents and download header',async()=>{
   assert.ok(result.headers.get('Content-Disposition').includes('socra-monitoraggio.csv'));
 });
 
-test('traffic and its CSV use the private BFF and forward the date range', async () => {
+test('traffic, countries and CSV use the private BFF and forward the date range', async () => {
   const {api,calls}=harness(Response.json({days:[]}));
   const result=await api.monitoringProxy(request('traffic?start=2026-11-01&end=2026-11-10','GET'),'traffic');
   assert.equal(result.status,200);
   assert.equal(calls[0].url,'http://backend/monitoring/traffic?start=2026-11-01&end=2026-11-10');
   assert.equal(calls[0].options.headers['X-Monitoring-Grant'],'old-grant');
+  const countryPath='traffic/countries';
+  const query='?start=2026-11-01&end=2026-11-10';
+  const geography=harness(Response.json({status:'ok',rows:[{country:'IT',visits:12}]}));
+  const countries=await geography.api.monitoringProxy(request(countryPath+query,'GET'),countryPath);
+  assert.equal(countries.status,200);
+  assert.equal(countries.headers.get('Cache-Control'),'private, no-store');
+  assert.equal(geography.calls[0].url,'http://backend/monitoring/'+countryPath+query);
+  assert.equal(geography.calls[0].options.headers['X-Monitoring-Grant'],'old-grant');
+  assert.deepEqual((await countries.json()).rows,[{country:'IT',visits:12}]);
   const csv=harness(new Response('data UTC\n',{headers:{'Content-Type':'text/csv'}}));
   assert.equal((await csv.api.monitoringProxy(request('traffic.csv','GET'),'traffic.csv')).status,200);
   assert.equal(csv.calls[0].url,'http://backend/monitoring/traffic.csv');

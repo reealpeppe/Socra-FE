@@ -32,10 +32,19 @@ export const monitoringOverviewHTML = `<!doctype html>
         <select id="range" aria-label="Periodo">
           <option value="7">Ultimi 7 giorni</option>
           <option value="30">Ultimi 30 giorni</option>
+          <option value="custom">Personalizzato</option>
         </select>
         <button type="button" id="refresh">Aggiorna</button>
       </div>
     </header>
+    <form id="custom-dates" class="custom-dates" aria-label="Periodo personalizzato" hidden>
+      <div class="date-fields">
+        <label>Dal <input id="start" type="date" required></label>
+        <label>Al <input id="end" type="date" required></label>
+        <button type="submit">Applica</button>
+      </div>
+      <p id="range-error" role="alert" hidden></p>
+    </form>
     <p id="status" role="status" hidden></p>
     <section id="report" tabindex="-1" aria-label="Dati di monitoraggio" aria-busy="true">
       <p class="loading">Caricamento dei dati…</p>
