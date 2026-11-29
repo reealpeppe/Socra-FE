@@ -13,6 +13,7 @@ export type LaunchStatus = {
   redemption_days: number;
   redeem_until: string | null;
   expected_launch_at?: string | null;
+  interactions_enabled?: boolean;
 };
 
 export type Intent = "learn" | "teach" | "both";

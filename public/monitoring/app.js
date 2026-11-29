@@ -20,6 +20,7 @@ const iconPaths = {
 const icon = key => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[key] || iconPaths.overview}</svg>`;
 const views = {
   overview:{name:"Panoramica",title:"Il polso della community.",description:"Dalle prime iscrizioni ai confronti che fanno crescere."},
+  traffic:{name:"Traffico",title:"Traffico e pre-lancio",description:"Visite alle pagine pubbliche e avanzamento della registrazione."},
   activation:{name:"Attivazione",title:"Dal primo passo al confronto.",description:"Dove le persone proseguono, dove si fermano, quanto aspettano."},
   matching:{name:"Matching",title:"Le persone giuste si incontrano?",description:"Domanda, disponibilità e tempi di risposta, strumento per strumento."},
   quality:{name:"Percorsi e qualità",title:"Il confronto lascia qualcosa.",description:"Completamenti, miglioramento dichiarato e autonomia."},
@@ -42,6 +43,7 @@ const definitions = [
   ["Periodi e piccoli campioni", "Date UTC con estremi inclusi nella selezione. Gli eventi futuri rispetto alla fine osservata sono esclusi. Con meno di cinque osservazioni si indica campione ridotto, senza target o verdetti. N/D significa assenza di base dati o denominatore; 0 significa conteggio osservato nullo."],
 ];
 let metadata, dashboard, controller, renderedQuery, requestId=0;
+let traffic, trafficRequest=0;
 let view = new URLSearchParams(location.search).get("view") || "overview";
 if (!views[view]) view="overview";
 const chartSelected = {started:true,completed:true,useful:true,registered:false,active:false};
@@ -65,7 +67,12 @@ function updateURL() {
 }
 
 function navigation() {
-  $("navigation").innerHTML=Object.entries(views).map(([key,value],index)=>`${index===6?'<div class="nav-separator"></div>':''}<button type="button" class="nav-item" data-view="${key}" ${key===view?'aria-current="page"':''}>${icon(key)}<span>${value.name}</span></button>`).join("");
+  document.body.dataset.monitoringView = view;
+  $("navigation").innerHTML=Object.entries(views).filter(([key]) => key !== "traffic" || metadata?.mode === "integrated")
+    .map(([key,value])=>`${key==='data'?'<div class="nav-separator"></div>':''}<button type="button" class="nav-item" data-view="${key}" ${key===view?'aria-current="page"':''}>${icon(key)}<span>${value.name}</span></button>`).join("");
+  for (const key of ["topic", "direction", "grain", "compare"]) {
+    $(key).closest("label").style.display = view === "traffic" ? "none" : "";
+  }
   $("page-title").textContent=views[view].title;$("page-description").textContent=views[view].description;
   document.title=`Socra · ${views[view].name}`;
 }
@@ -167,10 +174,68 @@ function retentionPanel() {
   return panel("Le persone tornano?", "Coorti settimanali · ritorno su login o azioni osservate",body,{full:true,tag:"COMMUNITY GLOBALE",note:"W1 = giorni 7–14 dalla registrazione, W2 = 14–21, fino a W4. Ogni cella include soltanto persone con l’intero intervallo osservabile. Le celle tratteggiate sono immature. <strong>Il ritorno non misura tutte le visite.</strong> Strumento e direzione non si applicano."});
 }
 
+const trafficLabels = {
+  home:"Atterraggi home", prelaunch:"Atterraggi /prelancio", register:"Atterraggi /register", home_cta:"Clic dalla home",
+  email_visible:"Campo email visto", email_focused:"Campo email selezionato",
+  link_requests:"Nuove richieste del link", email_confirmations:"Indirizzi confermati",
+  registrations:"Account creati", verified_accounts:"Account con email verificata",
+};
+
+function trafficParameters() {
+  return new URLSearchParams({start: dashboard.meta.start, end: dashboard.meta.end}).toString();
+}
+
+function trafficPanel() {
+  if (traffic === undefined) return '<div class="loading" aria-label="Caricamento del traffico"></div>';
+  if (traffic === null) return empty("Traffico non disponibile", "Usa Aggiorna per riprovare.");
+  const { days, cloudflare, ready_now: ready } = traffic;
+  const coverage = {
+    ok: "Copertura Cloudflare: " + (cloudflare.from ? shortDate(cloudflare.from) + " – " + shortDate(cloudflare.through) + " UTC." : ""),
+    unconfigured: "Cloudflare Analytics da collegare.",
+    outside_window: "Cloudflare: il periodo selezionato non rientra negli ultimi 30 giorni.",
+    unavailable: "Cloudflare temporaneamente non disponibile.",
+  }[cloudflare.status] || "Copertura Cloudflare non disponibile.";
+  const columns = Object.entries(trafficLabels);
+  const totals = columns.map(([key,label]) => {
+    const observed = days.filter(day => day[key] != null);
+    const total = observed.length ? observed.reduce((sum, day) => sum + day[key], 0) : null;
+    let scope = "Periodo selezionato";
+    if (!observed.length) scope = "Dati non disponibili";
+    else if (observed.length < days.length) scope = observed.length === 1
+      ? `1 giorno coperto su ${days.length}` : `${observed.length} giorni coperti su ${days.length}`;
+    return `<article class="kpi"><div class="kpi-head"><span>${esc(label)}</span></div><div class="kpi-value">${num(total)}</div><div class="kpi-scope">${esc(scope)}</div></article>`;
+  }).join("");
+  return `<p class="view-note">${esc(coverage)} Il giorno corrente è parziale. Le visite Cloudflare possono includere traffico automatico.</p>
+    <div class="kpi-grid">${totals}<article class="kpi"><div class="kpi-head"><span>Profili pronti</span></div><div class="kpi-value">${num(ready)}</div><div class="kpi-scope">Situazione attuale</div></article></div>
+    <div class="grid">${panel("Dati giornalieri","Eventi complessivi per giorno UTC",detailsTable(
+      ["Data", ...columns.map(([,label]) => label)], [...days].reverse().map(day => [shortDate(day.date), ...columns.map(([key]) => num(day[key]))]), "Apri la tabella giornaliera"
+    ), {full:true,note:"<span class='traffic-scroll-hint'>Scorri la tabella in orizzontale per vedere tutte le colonne. </span>Gli account verificati sono contati alla data dell’ultima verifica nel pre-lancio. I totali misurano eventi, senza tassi di conversione. N/D indica dati non disponibili."})}</div>`;
+}
+
+async function loadTraffic() {
+  if (view !== "traffic" || !dashboard || metadata?.mode !== "integrated") return;
+  const id = ++trafficRequest;
+  const params = trafficParameters();
+  traffic = undefined;
+  renderView();
+  try {
+    const response = await authenticatedFetch("/api/monitoring/traffic?" + params, {cache:"no-store",signal:AbortSignal.timeout(10000)});
+    if (!response.ok) throw new Error();
+    const report = await response.json();
+    if (id !== trafficRequest || !dashboard) return;
+    traffic = report;
+  } catch {
+    if (id !== trafficRequest || !dashboard) return;
+    traffic = null;
+  }
+  if (view === "traffic") renderView();
+}
+
 function renderView() {
   if (!dashboard) return;
   navigation();
   let body="";
+  if (view === "traffic") body = trafficPanel();
   const totalCompleted=dashboard.quality.completed_paths;
   if(view==='overview') body=kpis()+`<div class="grid">${panel('Nuovi iscritti per giorno','Distribuzione giornaliera delle registrazioni nel periodo selezionato',signupsChart(),{full:true,tag:'GIORNO · GLOBALE',note:'Una barra per giorno, inclusi i giorni a zero. Amministratori e account di monitoraggio esclusi; filtri strumento/direzione esclusi. Sempre giornaliero, anche con gli altri grafici per settimana. Date UTC; il giorno corrente è parziale.'})}</div><div class="grid">${panel('I percorsi nel tempo','Avvii, completamenti ed esiti utili nel periodo',lineChart(['started','completed','useful']),{tag:dashboard.meta.grain==='week'?'SETTIMANA':'GIORNO',note:'Ogni punto conta eventi del periodo. Avvii e completamenti possono appartenere a coorti diverse.'})}${funnelPanel('activation')}</div><div class="grid equal">${topicsPanel()}${qualityPanel('quality')}</div><div class="grid equal">${queuePanel('operations')}${panel('Leggere i dati prima di decidere','La qualità di una misura conta quanto il suo valore',`<div class="callout">${icon('check')}<span><b>Prima esperienza → valore → ritorno.</b><br>Usa il funnel per trovare gli ostacoli, il feedback per capire l’esito e le coorti per seguire il ritorno.</span></div><div class="definition-card"><h3>Percentuali con una base visibile</h3><p>Ogni tasso mostra numeratore e denominatore. Una coorte immatura non diventa un insuccesso.</p></div><div class="definition-card"><h3>Disponibile non significa misurato</h3><p>Visite, device, ricerche senza risultati e tempi API richiedono raccolta specifica. Qui sono indicati come mancanti.</p></div>`,{link:'data',note:'Aggregati del database applicativo. Campioni ridotti richiedono cautela.'})}</div>`;
   if(view==='activation') body=`<p class="view-note">Il funnel segue la stessa coorte e una finestra di 14 giorni. Il numero di persone in ciascun passaggio non è il conteggio di tutti gli eventi avvenuti nel periodo.</p><div class="grid equal">${funnelPanel()}${panel('La base di osservazione','Nuovi iscritti nel periodo, esclusi gli amministratori',`<div class="big-stat"><strong>${num(dashboard.cohort.mature)}</strong><span>persone con 14 giorni<br>interi di osservazione</span></div><div class="stats-strip"><div><b>${num(dashboard.cohort.pending)}</b><small>Ancora in osservazione</small></div><div><b>${pct(dashboard.kpis.find(k=>k.key==='activation').value)}</b><small>Primo percorso entro 14 giorni</small></div></div><div class="callout warn">${icon('alert')}<span>Un nuovo iscritto non ha ancora avuto il tempo di convertirsi. Non viene conteggiato come abbandono.</span></div>`,{tag:'GLOBALE',note:sampleNote(dashboard.cohort.mature)})}</div><div class="grid">${panel('Iscrizioni e attività osservata','Persone uniche per giorno o settimana',lineChart(['registered','active']),{full:true,note:'Le attività osservate includono nuove sessioni e azioni tracciate. Le visite senza eventi non sono disponibili.'})}</div>`;
@@ -196,6 +261,8 @@ const sourceNames={users:'Account',surveys:'Survey completate',drafts:'Ultime bo
 
 async function load() {
   updateURL();
+  ++trafficRequest;
+  traffic = undefined;
   controller?.abort();controller=new AbortController();const activeController=controller;const id=++requestId;const requestedQuery=query().toString();
   $("status").textContent="";$("content").setAttribute("aria-busy","true");$("export").disabled=true;$("refresh").disabled=true;
   if(!dashboard) $("content").innerHTML='<div class="loading" aria-label="Caricamento degli indicatori"></div>';
@@ -213,6 +280,7 @@ async function load() {
     $("last-updated").textContent=`Ultima lettura ${new Date(result.meta.generated_at).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})} · nessuna scrittura`;
     $("export").disabled=false;
     renderView();
+    void loadTraffic();
   } catch(error) {
     if(id!==requestId) return;
     dashboard=null;$("content").innerHTML="";$("content").setAttribute("aria-busy","false");
@@ -246,6 +314,7 @@ document.addEventListener('click',event=>{
     if(view==='activation') {chartSelected.registered=true;chartSelected.active=true;}
     if(view==='retention') chartSelected.active=true;
     renderView();if(metadata) updateURL();
+    if (view === "traffic") void loadTraffic();
   }
   if(button.dataset.info&&dashboard) info(button.dataset.info);
   if(button.dataset.series) {const key=button.dataset.series;chartSelected[key]=!chartSelected[key];renderView();document.querySelector(`[data-series="${key}"]`)?.focus();}
@@ -261,9 +330,11 @@ $("refresh").addEventListener('click',load);
 $("export").addEventListener('click',async()=>{
   if(!dashboard||!renderedQuery)return;
   try {
-    const response=await authenticatedFetch('/api/monitoring/export.csv?'+renderedQuery,{cache:'no-store'});
+    const isTraffic=view==='traffic';
+    const href=isTraffic?'/api/monitoring/traffic.csv?'+trafficParameters():'/api/monitoring/export.csv?'+renderedQuery;
+    const response=await authenticatedFetch(href,{cache:'no-store'});
     if(!response.ok)throw new Error('Esportazione non disponibile.');
-    const url=URL.createObjectURL(await response.blob());const link=document.createElement('a');link.href=url;link.download='socra-monitoraggio.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const url=URL.createObjectURL(await response.blob());const link=document.createElement('a');link.href=url;link.download=isTraffic?'socra-traffico.csv':'socra-monitoraggio.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }catch(error){$("status").textContent=error.message;}
 });
 $("apply-dates").addEventListener('click',()=>{if(!$("start").reportValidity()||!$("end").reportValidity())return;load();});
@@ -276,6 +347,7 @@ async function init() {
     const response=await authenticatedFetch('/api/monitoring/meta',{cache:'no-store'});
     if(!response.ok)throw new Error('Informazioni della sorgente non disponibili.');
     metadata=await response.json();
+    if (view === "traffic" && metadata.mode !== "integrated") view = "overview";
     for(const [key,label] of Object.entries(metadata.topics)) {const option=document.createElement('option');option.value=key;option.textContent=label;$("topic").append(option);}
     setTimeout(expireAccess, Math.max(0, Date.parse(metadata.grant_expires_at)-Date.now()));
     $("start").value=metadata.default_start;$("end").value=metadata.today;

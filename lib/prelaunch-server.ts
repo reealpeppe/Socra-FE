@@ -19,6 +19,7 @@ export async function prelaunchStatus() {
       email_bonus: 1, registration_bonus: 2, redemption_days: 30,
       redeem_until: typeof value.redeem_until === "string" ? value.redeem_until : null,
       expected_launch_at: typeof value.expected_launch_at === "string" ? value.expected_launch_at : null,
+      ...(value.interactions_enabled === true ? { interactions_enabled: true } : {}),
     });
   } catch {
     return privateJson({ detail: "Le informazioni sul lancio non sono disponibili. Riprova tra poco." }, 503);

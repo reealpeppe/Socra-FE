@@ -99,6 +99,8 @@ Test locali di riferimento: [auth/BFF](../../tests/auth-bff.test.mjs), [cache](.
 
 Monitoraggio privato: route `/admin/monitoraggio`, MFA React e BFF dedicato con Origin canonico/16KiB, cookie HttpOnly/Secure/Strict massimo8h e grant legato alla sessione backend. Cookie login allineato a expires_in (massimo8h); resto utenti invariato. Proxy generico non inoltra monitoring. HTML statico della sola dashboard usa CSP script-src self per script locali; MFA/resto app conserva nonce strict-dynamic. Regole nella wiki11 backend, contratto wiki07, ADR-private-monitoring-20260926.
 
+La vista Traffico carica i dati e il CSV con lo stesso BFF protetto e il filtro date. Il browser non contatta Cloudflare. La home e il modulo di pre-lancio inviano solo il tipo di interazione a un endpoint same-origin quando il backend abilita la raccolta. Il relativo BFF convalida e firma il corpo come nel pre-lancio.
+
 Stato monitoraggio: pubblicato il27/09 su `release/v3-20260919`, FE `3d6cb79` / BE `71c09fa`; rapporto canonico backend `docs/releases/2026-09-27-monitoring-production.md`. Aggiornamenti documentali successivi non cambiano il codice verificato.
 
 ## Verifica visiva dei flussi

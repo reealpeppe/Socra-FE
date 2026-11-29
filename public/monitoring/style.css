@@ -14,3 +14,15 @@ main{margin-left:226px;min-width:0}.topbar{height:71px;background:#fafbf7;border
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 .signup-chart .axis{font-size:12px}@media(max-width:560px){.signup-chart .axis{font-size:22px}}
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  padding: 0;
+}
+.traffic-scroll-hint { display: none; }
+@media (max-width: 980px) {
+  [data-monitoring-view="traffic"] #export::after { content: " CSV"; }
+  .traffic-scroll-hint { display: inline; }
+}

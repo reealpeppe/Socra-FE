@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { launchDate, launchPost, useLaunchStatus } from "@/lib/prelaunch";
+import { reportPrelaunchInteraction } from "./PrelaunchInteractions";
 import styles from "./Prelaunch.module.css";
 
 const invitationKey = "socra:prelaunch-invitation";
@@ -21,6 +22,10 @@ export function PrelaunchSignup() {
   const [inviteState, setInviteState] = useState<"idle" | "loading" | "invalid">("idle");
   const referral = useRef<string | null>(null);
   const submission = useRef(false);
+  const emailField = useRef<HTMLInputElement>(null);
+  const focusSeen = useRef(false);
+  const reported = useRef({ visible: false, focused: false });
+  const measure = state?.phase === "prelaunch" && state.interactions_enabled === true;
   const date = launchDate(state?.expected_launch_at);
 
   useEffect(() => {
@@ -44,6 +49,23 @@ export function PrelaunchSignup() {
     }
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (measure && focusSeen.current && !reported.current.focused) {
+      reported.current.focused = true;
+      reportPrelaunchInteraction("email_focused");
+    }
+    const field = emailField.current;
+    if (!measure || !field || reported.current.visible || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      if (reported.current.visible || !entries.some(entry => entry.intersectionRatio >= 0.5)) return;
+      reported.current.visible = true;
+      reportPrelaunchInteraction("email_visible");
+      observer.disconnect();
+    }, { threshold: 0.5 });
+    observer.observe(field);
+    return () => observer.disconnect();
+  }, [measure]);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -81,7 +103,13 @@ export function PrelaunchSignup() {
         {inviteState === "invalid" && <p role="status">Questo invito non è disponibile. Puoi comunque richiedere il tuo link.</p>}
         <label className={styles.field} htmlFor="launch-email">La tua email</label>
         <div className={styles.reservationRow}>
-          <input id="launch-email" name="email" type="email" autoComplete="email" spellCheck={false} placeholder="nome@esempio.it" required maxLength={255} value={email} onChange={e => setEmail(e.target.value)} disabled={busy} />
+          <input id="launch-email" name="email" type="email" ref={emailField} autoComplete="email" spellCheck={false} placeholder="nome@esempio.it" required maxLength={255} value={email} onChange={e => setEmail(e.target.value)} disabled={busy}
+            onFocus={() => {
+              focusSeen.current = true;
+              if (!measure || reported.current.focused) return;
+              reported.current.focused = true;
+              reportPrelaunchInteraction("email_focused");
+            }} />
           <button className="button dark" type="submit" disabled={busy || !state || unavailable || inviteState === "loading"} aria-busy={busy}>
             {busy ? "Invio…" : inviter ? "Accetta l’invito" : "Ricevi il link"}
           </button>

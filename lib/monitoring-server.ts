@@ -4,7 +4,7 @@ import { readJsonBody, bodyError } from "@/lib/web-security";
 
 export const monitoringCookie = "socra_monitoring";
 export const privateHeaders = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" };
-const routes: Record<string, string> = { access:"GET", meta:"GET", dashboard:"GET", "export.csv":"GET", "mfa/enroll":"POST", "mfa/confirm":"POST", "mfa/verify":"POST", lock:"POST" };
+const routes: Record<string, string> = { access:"GET", meta:"GET", dashboard:"GET", "export.csv":"GET", traffic:"GET", "traffic.csv":"GET", "mfa/enroll":"POST", "mfa/confirm":"POST", "mfa/verify":"POST", lock:"POST" };
 
 export function monitoringOrigin(fallback?: string): string | undefined {
   const configured=process.env.SOCRA_APP_ORIGIN;

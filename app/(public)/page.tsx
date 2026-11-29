@@ -3,6 +3,7 @@ import Link from "next/link";
 import styles from "./Home.module.css";
 import { GraduationCap, Target, Users, BookOpen, TrendingUp } from "lucide-react";
 import publicStyles from "@/components/PublicLayout.module.css";
+import { HomeRegistrationMetrics } from "@/components/PrelaunchInteractions";
 
 export const metadata: Metadata = {
   title: "Socra — Se lo sai insegnalo, se non lo sai imparalo",
@@ -70,13 +71,14 @@ const pathRules = [
 export default function HomePage() {
   return (
     <>      <main id="main-content" tabIndex={-1} className={styles.main}>
+        <HomeRegistrationMetrics />
         <section className={styles.hero}>
           <div className={styles.heroCopy}>
             <p className={styles.context}>Finanza e investimenti da persona a persona</p>
             <h1>Se lo sai insegnalo,<br />se non lo sai imparalo.</h1>
             <p className={styles.lead}>Socra è la community dove la conoscenza finanziaria passa da persona a persona. Trova chi ha esperienza in ciò che vuoi imparare e metti la tua esperienza a disposizione di chi può imparare da te.</p>
             <div className={styles.actions}>
-              <Link className={publicStyles.actionGold} href="/register">Entra nella community</Link>
+              <Link className={publicStyles.actionGold} href="/register" data-prelaunch-home-cta>Entra nella community</Link>
               <a className={publicStyles.actionOutline} href="#come-funziona">Come funziona</a>
             </div>
           </div>
@@ -138,7 +140,7 @@ export default function HomePage() {
           <div>
             <h2>Quello che sai può aiutare qualcuno.</h2>
             <p>E qualcuno può aiutarti a scoprire ciò che ancora non sai. Entra in Socra e inizia a far circolare la conoscenza.</p>
-            <Link className={publicStyles.actionGold} href="/register">Crea il tuo profilo</Link>
+            <Link className={publicStyles.actionGold} href="/register" data-prelaunch-home-cta>Crea il tuo profilo</Link>
           </div>
         </section>
       </main>    </>
