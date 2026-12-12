@@ -5,13 +5,19 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { launchDate, launchPost, useLaunchStatus } from "@/lib/prelaunch";
 import { reportPrelaunchInteraction } from "./PrelaunchInteractions";
+import { useStatisticsChoice } from "@/lib/statistics-choice";
+import { StatisticsChoice } from "./StatisticsChoice";
 import styles from "./Prelaunch.module.css";
 
 const invitationKey = "socra:prelaunch-invitation";
 
 export function PrelaunchSignup() {
+  const status = useLaunchStatus();
+  return <PrelaunchSignupForm {...status} />;
+}
+
+export function PrelaunchSignupForm({ state, error: unavailable }: ReturnType<typeof useLaunchStatus>) {
   const router = useRouter();
-  const { state, error: unavailable } = useLaunchStatus();
   const [email, setEmail] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [website, setWebsite] = useState("");
@@ -23,9 +29,9 @@ export function PrelaunchSignup() {
   const referral = useRef<string | null>(null);
   const submission = useRef(false);
   const emailField = useRef<HTMLInputElement>(null);
-  const focusSeen = useRef(false);
   const reported = useRef({ visible: false, focused: false });
-  const measure = state?.phase === "prelaunch" && state.interactions_enabled === true;
+  const available = !unavailable && state?.phase === "prelaunch" && state.interactions_enabled === true;
+  const measure = useStatisticsChoice() === "yes" && available;
   const date = launchDate(state?.expected_launch_at);
 
   useEffect(() => {
@@ -51,10 +57,6 @@ export function PrelaunchSignup() {
   }, []);
 
   useEffect(() => {
-    if (measure && focusSeen.current && !reported.current.focused) {
-      reported.current.focused = true;
-      reportPrelaunchInteraction("email_focused");
-    }
     const field = emailField.current;
     if (!measure || !field || reported.current.visible || !("IntersectionObserver" in window)) return;
     const observer = new IntersectionObserver(entries => {
@@ -86,7 +88,7 @@ export function PrelaunchSignup() {
     }
   }
 
-  return <main className={styles.page} id="main-content"><div className={styles.signup}>
+  return <main className={styles.page} id="main-content" tabIndex={-1}><div className={styles.signup}>
     <header className={styles.signupIntro}>
       {date && <p className={styles.date}>Apertura prevista il {date}</p>}
       <h1>Socra sta arrivando.<br />Entra tra i primi.</h1>
@@ -105,7 +107,6 @@ export function PrelaunchSignup() {
         <div className={styles.reservationRow}>
           <input id="launch-email" name="email" type="email" ref={emailField} autoComplete="email" spellCheck={false} placeholder="nome@esempio.it" required maxLength={255} value={email} onChange={e => setEmail(e.target.value)} disabled={busy}
             onFocus={() => {
-              focusSeen.current = true;
               if (!measure || reported.current.focused) return;
               reported.current.focused = true;
               reportPrelaunchInteraction("email_focused");
@@ -118,7 +119,7 @@ export function PrelaunchSignup() {
           <input name="website" tabIndex={-1} autoComplete="off" value={website} onChange={e => setWebsite(e.target.value)} />
         </label></div>
         <label className={styles.consent}><input name="accepted" type="checkbox" required checked={accepted} onChange={e => setAccepted(e.target.checked)} disabled={busy} />
-          <span>Richiedo il link e dichiaro di aver letto l’<Link href="/prelancio/privacy">informativa privacy</Link>.</span>
+          <span>Richiedo il link e dichiaro di aver letto l’<Link href="/prelancio/privacy" prefetch={false}>informativa privacy</Link>.</span>
         </label>
         <label className={styles.consent}><input name="updates_opt_in" type="checkbox" checked={updates} onChange={e => setUpdates(e.target.checked)} disabled={busy} />
           <span>Voglio ricevere aggiornamenti e promemoria sul lancio <span className={styles.optional}>(facoltativo)</span>.</span>
@@ -129,9 +130,11 @@ export function PrelaunchSignup() {
           try { sessionStorage.removeItem(invitationKey); } catch { /* The in-memory choice still applies. */ }
           setInviter(null); setError(null);
         }}>Continua senza invito</button>}
-        <p className={styles.fine}>Riceverai un link personale per confermare il tuo indirizzo. <Link href="/prelancio/condizioni">Condizioni del pre-lancio</Link>.</p>
+        <p className={styles.fine}>Riceverai un link personale per confermare il tuo indirizzo. <Link href="/prelancio/condizioni" prefetch={false}>Condizioni del pre-lancio</Link>.</p>
         {state && !state.email_delivery_enabled && <p className={styles.fine}>Anteprima locale. L’invio delle email è disattivato.</p>}
       </form>}
-    <p className={styles.returnLink}>Hai già un account? <Link href="/login?accesso=1">Accedi</Link></p>
-  </div></main>;
+    <p className={styles.returnLink}>Hai già un account? <Link href="/login?accesso=1" prefetch={false}>Accedi</Link></p>
+  </div>
+    {available && <StatisticsChoice banner />}
+  </main>;
 }

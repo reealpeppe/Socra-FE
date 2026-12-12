@@ -1,5 +1,9 @@
 # Standard web Socra
 
+## Candidata privacy del 12/12/2026
+
+La CSP delle pagine esclude i frame incorporati. Il referrer è limitato alla stessa origine, restano le regole più restrittive sulle route sensibili e viene disattivata la risoluzione DNS speculativa dei link. I report di rete configurati dall’edge restano separati. Audit reale npm completo e runtime a zero, nessuna eccezione, dopo le patch di sviluppo per cross-spawn e minimatch. [Verifiche](testing/2026-12-12-privacy-web.md).
+
 ## Dipendenze del candidato 21/11/2026
 
 La CI del pre-lancio blocca Next.js 16.4.2 per nuove segnalazioni di sicurezza. Il candidato usa la patch [Next.js 16.4.6](https://github.com/vercel/next.js/releases/tag/v16.4.6). ESLint e gli override già revisionati mantengono le versioni precedenti. Il gate continua a richiedere zero segnalazioni nell’audit completo e runtime. [Fonte proprietaria della baseline](https://github.com/reealpeppe/Socra-BE/blob/release/v3-20260919/docs/wiki/12-security-baseline.md).

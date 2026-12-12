@@ -57,16 +57,24 @@ export function useLaunchStatus() {
   const [error, setError] = useState(false);
   useEffect(() => {
     let active = true;
+    let pending = false;
     const refresh = () => {
+      if (pending || document.hidden) return;
+      pending = true;
       fetch("/api/prelaunch/status", { cache: "no-store" }).then(async response => {
         if (!response.ok) throw new Error();
         const data = await response.json() as LaunchStatus;
         if (active) { setState(data); setError(false); }
-      }).catch(() => { if (active) setError(true); });
+      }).catch(() => { if (active) setError(true); }).finally(() => { pending = false; });
     };
     refresh();
     const interval = window.setInterval(refresh, 60000);
-    return () => { active = false; window.clearInterval(interval); };
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, []);
   return { state, error };
 }

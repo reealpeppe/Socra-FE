@@ -14,18 +14,28 @@ export default function PrivacyPage() {
     <>      <main className={styles.main} id="main-content" tabIndex={-1}>
         <header className={styles.hero}>
           <div className={styles.heroInner}>
-            <p className={styles.eyebrow}>Informazioni sui dati</p>
+            <p className={styles.eyebrow}>Informativa privacy · 12 dicembre 2026</p>
             <h1>Privacy, senza zone d’ombra.</h1>
             <p className={styles.lead}>
               Socra usa i dati necessari per creare l’account, proporre incontri coerenti,
               gestire i percorsi e proteggere la community. Non vende dati e non pubblica
               le risposte dettagliate della survey.
             </p>
+            <nav className={styles.index} aria-label="Informazioni sulla privacy">
+              <Link href="/cookie" prefetch={false}>Cookie e preferenze</Link>
+              <a href="#navigazione">Dati di navigazione</a>
+              <a href="#diritti">Esercita i tuoi diritti</a>
+            </nav>
           </div>
         </header>
 
         <div className={styles.content}>
-          <section className={styles.section}><h2>Titolare del trattamento e contatti</h2><PrivacyIdentity/></section>
+          <section className={styles.section}>
+            <h2>Titolare del trattamento e contatti</h2>
+            <PrivacyIdentity />
+            <p>Questa informativa riguarda chi visita il sito, chi si iscrive e chi riceve un invito,
+              ai sensi degli articoli 13 e 14 del Regolamento (UE) 2016/679.</p>
+          </section>
 
           <section className={styles.section}>
             <h2>1. Che cos’è Socra</h2>
@@ -71,11 +81,24 @@ export default function PrivacyPage() {
             </p>
             <p>La creazione dell’account e le funzioni richieste si fondano sull’esecuzione del servizio e sulle attività precontrattuali richieste dall’utente, ai sensi dell’articolo 6, paragrafo 1, lettera b) del GDPR. I trattamenti necessari per obblighi di legge seguono la lettera c); sicurezza e prevenzione degli abusi si fondano sul legittimo interesse a proteggere utenti e servizio, lettera f). Per le comunicazioni facoltative usiamo il consenso, lettera a), separato dalla registrazione.</p>
             <h3>Ingresso durante il pre-lancio</h3><p>Il modulo iniziale raccoglie l’email per inviarti il link di registrazione che richiedi. Solo se selezioni una seconda casella riceverai aggiornamenti, eventuali promemoria e comunicazioni sul pre-lancio. La scelta è facoltativa e revocabile. Puoi iniziare il profilo dal browser e confermare l’indirizzo via email alla fine, oppure partire dal link personale e verificarlo durante la registrazione. Puoi poi preparare esperienza e obiettivi in base al ruolo che scegli. L’inserimento dell’email da solo non crea un account. Finalità, conservazione e revoca sono descritte nell’<Link href="/prelancio/privacy">informativa del pre-lancio</Link>.</p>
+            <h3>Dati necessari e scelte facoltative</h3>
+            <p>Senza i dati obbligatori di registrazione non possiamo creare l’account.
+              Senza indicazioni su esperienza, attività e obiettivi non possiamo suggerire
+              incontri pertinenti. Foto, presentazione e avvisi sulla disponibilità dei mentor
+              sono facoltativi. Se attivi gli avvisi, usiamo la tua email e gli obiettivi selezionati
+              per segnalarti nuove disponibilità. Puoi disattivarli anche dal link nell’email.</p>
+            <h3>Inviti ricevuti</h3>
+            <p>Se una persona della community ti invita direttamente, riceviamo da lei il tuo
+              indirizzo email e i dati della proposta. Li usiamo per recapitarti l’invito,
+              verificarne il destinatario e prevenire abusi. Il link dura sette giorni.
+              Puoi ignorarlo o rifiutare la proposta. L’invito non ti iscrive a una mailing list.</p>
             <h3>Sezione di contesto personale</h3>
             <p>
               Il contesto personale include professione, fascia di reddito, risparmio mensile,
-              debiti e fondo di emergenza. Nel percorso delle competenze puoi saltare la sezione o salvare anche
-              una sola risposta. Le informazioni che scegli di condividere
+              debiti e fondo di emergenza. Puoi saltare la sezione o salvare anche una sola risposta.
+              Puoi modificare le risposte dalle impostazioni e scriverci per revocare il consenso.
+              Con il tuo consenso usiamo le risposte per conoscere la community in forma aggregata.
+              Non entrano nei suggerimenti di incontro. Le informazioni che scegli di condividere
               restano riservate e non sono visibili agli altri utenti. Questa scelta
               non attiva comunicazioni marketing o usi commerciali.
             </p>
@@ -90,6 +113,12 @@ export default function PrivacyPage() {
               nella community può mostrare username, presentazione breve, foto facoltativa, disponibilità mentor,
               argomenti generalizzati, percorsi completati, badge e risultati aggregati.
             </p>
+            <p>I suggerimenti sono ordinati automaticamente in base ad attività richieste e offerte,
+              compatibilità e disponibilità. Non concludono un accordo al posto tuo.
+              Il profilo può mostrare le attività offerte, i risultati per argomento e le conferme ricevute.
+              Quando entrambe le persone completano il percorso, il commento che l’apprendista
+              sceglie di rendere pubblico può comparire sul profilo del mentor.
+              Le segnalazioni sono esaminate da persone autorizzate.</p>
             <p>
               Risposte dettagliate, importi, descrizioni private, valutazioni interne e
               note del percorso non vengono pubblicati.
@@ -118,6 +147,9 @@ export default function PrivacyPage() {
               tecnici di presenza e durata necessari a gestire il percorso e rilevare
               anomalie. Questi dati non costituiscono una verifica forte dell’identità.
             </p>
+            <p>Quando disponibile, Google Meet fornisce la stanza e può restituire i metadati
+              dell’incontro. Se apri il collegamento, ti connetti a Google e si applicano anche
+              le <a href="https://policies.google.com/privacy?hl=it" rel="noreferrer">informazioni sulla privacy di Google</a>.</p>
             <p className={styles.callout}>
               La trascrizione non è attiva. Non verrà acquisito testo finché non saranno
               completate la valutazione privacy, le misure tecniche e una scelta esplicita
@@ -125,6 +157,21 @@ export default function PrivacyPage() {
             </p>
           </section>
 
+          <section className={styles.section} id="navigazione">
+            <h2>Dati di navigazione e statistiche</h2>
+            <p>Quando visiti Socra, Cloudflare e Railway trattano dati tecnici come l’indirizzo IP,
+              l’orario, la risorsa richiesta e l’esito della richiesta per consegnare le pagine e
+              proteggere il servizio. Per limitare gli abusi Socra può ricavare dall’IP un codice
+              pseudonimo. In caso di errori di rete il browser può inviare un rapporto a Cloudflare.</p>
+            <p>Per il legittimo interesse a mantenere e migliorare il servizio consultiamo conteggi
+              aggregati di Cloudflare sugli arrivi, anche per Paese stimato dall’IP, su una finestra
+              di 30 giorni. Per capire dove si interrompe la registrazione confrontiamo anche
+              prenotazioni e account collegati e osserviamo in forma aggregata le fasi completate.</p>
+            <p>Solo se acconsenti contiamo anche i clic e le interazioni con il campo email durante
+              il pre-lancio. Puoi rifiutare o revocare il consenso da{" "}
+              <Link href="/cookie" prefetch={false}>Cookie e preferenze</Link>, dove trovi i dettagli
+              sui cookie tecnici e sugli altri dati salvati nel browser.</p>
+          </section>
           <section className={styles.section}>
             <h2>6. Conservazione e sicurezza</h2>
             <p>
@@ -132,8 +179,8 @@ export default function PrivacyPage() {
               l’account. Puoi richiederne la cancellazione scrivendo al contatto privacy.
               Le informazioni necessarie a obblighi di legge, sicurezza, documentazione delle
               scelte e tutela di diritti sono conservate soltanto per il tempo necessario
-              alle rispettive finalità, con accessi limitati. Le copie di sicurezza seguono
-              il ciclo di conservazione e rotazione dell’infrastruttura.
+              alle rispettive finalità, con accessi limitati. Le copie di sicurezza cifrate
+              su Cloudflare R2 nell’Unione europea hanno un ciclo di 30 giorni.
               Socra usa controlli di accesso, password protette, sessioni sicure e audit
               delle attività amministrative; nessun sistema è privo di rischi.
             </p>
@@ -168,15 +215,26 @@ export default function PrivacyPage() {
               password chiude tutte le sessioni precedenti. Il link per completare la
               prenotazione durante il pre-lancio dura 48 ore e consente di verificare l’indirizzo.
             </p>
-            <p>Railway fornisce l’infrastruttura della piattaforma. I servizi tecnici possono comportare trattamenti fuori dallo Spazio economico europeo; i relativi accordi prevedono, per i trasferimenti a cui si applicano, clausole contrattuali standard. Consulta gli accordi di <a href="https://railway.com/legal/dpa" rel="noreferrer">Railway</a> e <a href="https://resend.com/legal/dpa" rel="noreferrer">Resend</a> o contattaci per le garanzie applicate.</p>
+            <p>Railway fornisce l’infrastruttura della piattaforma. I servizi tecnici possono
+              comportare trattamenti fuori dallo Spazio economico europeo. Gli accordi prevedono,
+              per i trasferimenti a cui si applicano, clausole contrattuali standard. Consulta
+              gli accordi di <a href="https://railway.com/legal/dpa" rel="noreferrer">Railway</a>,{" "}
+              <a href="https://www.cloudflare.com/cloudflare-customer-dpa/" rel="noreferrer">Cloudflare</a> e{" "}
+              <a href="https://resend.com/legal/dpa" rel="noreferrer">Resend</a> o chiedici copia
+              delle garanzie applicabili.</p>
           </section>
 
-          <section className={styles.section}>
+          <section className={styles.section} id="diritti">
             <h2>7. Scelte e diritti</h2>
             <p>
               Puoi chiedere accesso, rettifica, cancellazione, limitazione, portabilità
               quando applicabile e opposizione. Puoi revocare un consenso facoltativo
               senza modificare la liceità del trattamento già svolto.
+            </p>
+            <p className={styles.callout}>
+              Puoi opporti in qualsiasi momento ai trattamenti basati sul legittimo interesse
+              per motivi legati alla tua situazione particolare. Per le comunicazioni promozionali
+              puoi opporti in ogni momento senza fornire motivazioni.
             </p>
             <p>
               Per esercitare questi diritti scrivi a <a href="mailto:info@socra.it">info@socra.it</a>.

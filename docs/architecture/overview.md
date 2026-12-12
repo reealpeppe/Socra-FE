@@ -1,5 +1,17 @@
 # Architettura frontend Socra
 
+## Pagine pubbliche e privacy, candidata locale 12/12/2026
+
+La pagina `/cookie` e [StatisticsChoice](../../components/StatisticsChoice.tsx) usano un [unico stato per origine](../../lib/statistics-choice.ts), aggiornato nella scheda e tra schede. Nessun identificativo di analisi. [Contatori](../../components/PrelaunchInteractions.tsx) e [modulo](../../components/PrelaunchSignup.tsx) attendono fase, disponibilità e scelta. Il controllo finale subito prima del fetch esclude anche callback tardive. La preferenza non raggiunge il backend e non condiziona gli invii email. Le regole, i contratti e la vista dei componenti sono nelle wiki 06, 07, 11 e 13 di Socra-BE sullo stesso ramo locale.
+
+La navigazione condivisa e i collegamenti secondari del modulo evitano il prefetch forzato. La pagina di registrazione riusa lo stato di apertura e riserva spazio mentre controlla l’accesso. Il polling della fase evita richieste sovrapposte o in schede nascoste. Le risorse dinamiche mantengono CSP a nonce e cache privata. Il browser riceve il solo Manrope variabile WOFF2 da Next, con preload e fallback metrico. Il comando seguente rigenera il WOFF2 dal TTF originale nella cartella frontend con FontTools 4.69.1 e Brotli 1.2.0.
+
+```sh
+python -c "from fontTools.ttLib import TTFont; f=TTFont('public/fonts/manrope-variable.ttf',recalcTimestamp=False); f.flavor='woff2'; f.save('public/fonts/manrope-variable.woff2')"
+```
+
+[Evidenze, metodo e limiti](../testing/2026-12-12-privacy-web.md). Nessun provider aggiunto.
+
 ## Recupero sessione — variante locale 11/11/2026
 
 `fix/session-recovery-20261111`, basi FE `2b6acee60d24b41f70ae9874dfa160a790e7484b` e BE `4b32add69328b04cb83e5603f7ee7dc5cadee49f`. [AccessRecovery](../../components/AccessRecovery.tsx) presenta gli stati senza account del confine privato esistente, prima del montaggio della shell autenticata: header con marchio e Home, accesso dopo HTTP401, retry per errori temporanei, caricamento esplicito. Non usa la navbar pubblica e non avvia altre letture di sessione. Riceve solo stato, destinazione locale di login e callback di retry, senza dati personali.

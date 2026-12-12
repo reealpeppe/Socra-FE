@@ -72,7 +72,7 @@ export function PublicNavbar() {
     <>
       <a className="skip-link" href="#main-content">Vai al contenuto principale</a>
       <nav className={styles.nav} aria-label="Navigazione pubblica">
-        <Link prefetch={true}
+        <Link prefetch={false}
           href="/"
           className={styles.brandLink}
           aria-current={pathname === "/" ? "page" : undefined}
@@ -83,7 +83,7 @@ export function PublicNavbar() {
         </Link>
         <div className={styles.navLinks}>
           {navLinks.map(l => (
-            <Link prefetch={true}
+            <Link prefetch={false}
               key={l.href}
               href={l.href}
               className={styles.navLink}
@@ -95,14 +95,14 @@ export function PublicNavbar() {
         </div>
         <div className={styles.navActions}>
           {sessionState === "authenticated" ? (
-            <Link prefetch={true} href="/dashboard" aria-label={prelaunch ? "Vai alla tua area" : "Torna alla community"} className={styles.navCta} onClick={closeMobileMenu}>
+            <Link prefetch={false} href="/dashboard" aria-label={prelaunch ? "Vai alla tua area" : "Torna alla community"} className={styles.navCta} onClick={closeMobileMenu}>
               <span className={styles.fullCta}>{prelaunch ? "Vai alla tua area" : "Torna alla community"}</span>
               <span className={styles.shortCta}>{prelaunch ? "La tua area" : "Community"}</span>
             </Link>
           ) : sessionState === "anonymous" ? (
             <>
-              <Link prefetch={true} href="/login" className={styles.loginLink} aria-current={pathname === "/login" ? "page" : undefined}>Accedi</Link>
-              <Link prefetch={true} href="/register" aria-label="Inizia ora" className={styles.navCta} aria-current={pathname === "/register" ? "page" : undefined} onClick={closeMobileMenu}>
+              <Link prefetch={false} href="/login" className={styles.loginLink} aria-current={pathname === "/login" ? "page" : undefined}>Accedi</Link>
+              <Link prefetch={false} href="/register" aria-label="Inizia ora" className={styles.navCta} aria-current={pathname === "/register" ? "page" : undefined} onClick={closeMobileMenu}>
                 <span className={styles.fullCta}>Inizia ora</span>
                 <span className={styles.shortCta}>Inizia</span>
               </Link>
@@ -127,7 +127,7 @@ export function PublicNavbar() {
         {mobileOpen ? (
           <div className={styles.mobilePanel} id="public-mobile-menu">
             {navLinks.map((link) => (
-              <Link prefetch={true}
+              <Link prefetch={false}
                 aria-current={isCurrent(link.href) ? "page" : undefined}
                 className={styles.navLink}
                 href={link.href}
@@ -139,11 +139,11 @@ export function PublicNavbar() {
             ))}
             <div aria-hidden="true" className={styles.mobileDivider} />
             {sessionState === "authenticated" ? (
-              <Link prefetch={true} className={styles.navLink} href="/dashboard" onClick={closeMobileMenu}>{prelaunch ? "Vai alla tua area" : "Torna alla community"}</Link>
+              <Link prefetch={false} className={styles.navLink} href="/dashboard" onClick={closeMobileMenu}>{prelaunch ? "Vai alla tua area" : "Torna alla community"}</Link>
             ) : sessionState === "anonymous" ? (
               <>
-                <Link prefetch={true} aria-current={pathname === "/login" ? "page" : undefined} className={styles.loginLink} href="/login" onClick={closeMobileMenu}>Accedi al tuo account</Link>
-                <Link prefetch={true} aria-current={pathname === "/register" ? "page" : undefined} className={styles.mobileRegisterLink} href="/register" onClick={closeMobileMenu}>Inizia ora</Link>
+                <Link prefetch={false} aria-current={pathname === "/login" ? "page" : undefined} className={styles.loginLink} href="/login" onClick={closeMobileMenu}>Accedi al tuo account</Link>
+                <Link prefetch={false} aria-current={pathname === "/register" ? "page" : undefined} className={styles.mobileRegisterLink} href="/register" onClick={closeMobileMenu}>Inizia ora</Link>
               </>
             ) : sessionState === "error" ? (
               <p className={styles.sessionMessage}>Sessione non verificabile. Riprova dal pulsante in alto.</p>
@@ -163,7 +163,7 @@ export function PublicFooter() {
     <footer className={styles.footer}>
       <div className={styles.footerInner}>
         <div className={styles.footerBrand}>
-          <Link prefetch={true} className={styles.brandLink} href="/" aria-label="Socra, pagina iniziale">
+          <Link prefetch={false} className={styles.brandLink} href="/" aria-label="Socra, pagina iniziale">
             <Brand variant="light" />
           </Link>
           <p className={styles.footerTagline}>Socra mette in contatto chi vuole imparare e chi vuole insegnare. Non fornisce consulenza finanziaria. Le decisioni restano a chi le prende.</p>
@@ -172,7 +172,7 @@ export function PublicFooter() {
           <p className={styles.footerNavLabel}>Esplora</p>
           <nav aria-label="Navigazione nel piè di pagina" className={styles.footerNav}>
           {navLinks.map(l => (
-              <Link prefetch={true}
+              <Link prefetch={false}
                 aria-current={pathname === l.href ? "page" : undefined}
                 className={styles.footerLink}
                 key={l.href}
@@ -185,19 +185,23 @@ export function PublicFooter() {
         </div>
         <div className={styles.footerMeta}>
           <nav aria-label="Contatti e informazioni legali" className={`${styles.footerNav} ${styles.footerMetaNav}`}>
-            <Link prefetch={true}
+            <Link prefetch={false}
               aria-current={pathname === "/termini" ? "page" : undefined}
               className={styles.footerLink}
               href="/termini"
             >
               Termini
             </Link>
-            <Link prefetch={true}
+            <Link prefetch={false}
               aria-current={pathname === "/privacy" ? "page" : undefined}
               className={styles.footerLink}
               href="/privacy"
             >
               Privacy
+            </Link>
+            <Link prefetch={false} aria-current={pathname === "/cookie" ? "page" : undefined}
+              className={styles.footerLink} href="/cookie#preferenze">
+              Cookie e preferenze
             </Link>
             <span className={styles.footerContact}>Contatti: <a className={styles.footerLink} href="mailto:info@socra.it">info@socra.it</a></span>
           </nav>

@@ -71,7 +71,6 @@ const pathRules = [
 export default function HomePage() {
   return (
     <>      <main id="main-content" tabIndex={-1} className={styles.main}>
-        <HomeRegistrationMetrics />
         <section className={styles.hero}>
           <div className={styles.heroCopy}>
             <p className={styles.context}>Finanza e investimenti da persona a persona</p>
@@ -143,6 +142,8 @@ export default function HomePage() {
             <Link className={publicStyles.actionGold} href="/register" data-prelaunch-home-cta>Crea il tuo profilo</Link>
           </div>
         </section>
-      </main>    </>
+        <HomeRegistrationMetrics />
+      </main>
+    </>
   );
 }

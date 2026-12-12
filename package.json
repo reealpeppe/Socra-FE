@@ -37,7 +37,7 @@
     "@next/eslint-plugin-next": {
       "fast-glob": "npm:tinyglobby@0.2.16"
     },
-    "minimatch": "11.0.1",
+    "minimatch": "11.0.10",
     "zod": "4.6.6"
   }
 }

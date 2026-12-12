@@ -8,7 +8,7 @@ import { PerformanceDiagnostics } from "@/components/PerformanceDiagnostics";
 export const dynamic = "force-dynamic";
 
 const manrope = localFont({
-  src: "../public/fonts/manrope-variable.ttf",
+  src: "../public/fonts/manrope-variable.woff2",
   variable: "--font-socra",
   display: "swap",
   weight: "200 800"

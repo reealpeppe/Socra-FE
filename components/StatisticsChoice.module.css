@@ -1,0 +1,80 @@
+.banner {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 20;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -4px 18px rgb(32 39 46 / 7%);
+  padding: 12px clamp(16px, 4vw, 40px) max(12px, env(safe-area-inset-bottom));
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-inline: auto;
+  max-width: 1160px;
+  gap: 16px;
+}
+
+.inner p {
+  margin: 0;
+  font-size: .875rem;
+  line-height: 1.5;
+  color: var(--ink);
+  text-align: left;
+}
+
+.inner a {
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--brand-blue);
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 10px;
+}
+
+.actions button,
+.close {
+  min-height: 44px;
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 650;
+  color: var(--brand-blue);
+  background: var(--card);
+  border: 1px solid var(--control-line);
+  border-radius: 9px;
+  padding: 8px 20px;
+  cursor: pointer;
+}
+
+.close {
+  flex: none;
+  border-color: transparent;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  padding: 0;
+}
+
+.actions button:hover,
+.close:hover {
+  background: var(--brand-blue-soft);
+}
+
+.settings { display: grid; gap: 12px; }
+
+@media (max-width: 800px) {
+  .inner { display: grid; grid-template-columns: 1fr auto; gap: 10px 4px; }
+  .close { grid-column: 2; grid-row: 1; align-self: start; margin: -8px -8px 0 0; }
+  .actions { grid-column: 1 / -1; }
+  .actions button { flex: 1; padding-inline: 8px; }
+}
+
+@media (max-height: 580px), (max-width: 360px) {
+  .banner { position: static; }
+}
