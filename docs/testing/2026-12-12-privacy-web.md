@@ -2,6 +2,10 @@
 
 Candidata locale del 12/12/2026 su `local/privacy-web-20261212`, basi FE `7714cac` e BE `111a075`. Nessuna pubblicazione. Dettagli sul controllo del dominio pubblico, limiti dell’edge e verifiche legali nel rapporto omonimo di Socra-BE. Regole nelle wiki 06, 07, 11 e 14 della stessa candidata.
 
+## Revisione del 13 dicembre
+
+Il banner riassume la finalità delle statistiche. La pagina delle preferenze conserva i dettagli sugli eventi e mostra soltanto i tre cookie della community. Cookie del personale, permessi, contratti, componenti e collegamenti della wiki 13 restano invariati. Build, 12 test Playwright per la privacy e 148 test di sicurezza superati. Le misure e la revisione indipendente sotto si riferiscono alla versione del 12 dicembre.
+
 ## Metodo
 
 Consultate le guide performance, font, preload, accessibilità, privacy e riduzione delle interruzioni mediante il CLI di [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance). Nessuna nuova libreria di analisi. Le pagine mantengono il font variabile con i 678 caratteri mappati e pesi 200–800 del sorgente OFL. Sorgente TTF 164700 byte, risorsa TTF trasferita compressa 68860 byte, WOFF2 53892 byte. La differenza sul trasferimento del font è del 21,7%.

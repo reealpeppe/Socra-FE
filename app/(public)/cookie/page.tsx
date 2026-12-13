@@ -13,7 +13,6 @@ const cookies = [
   ["socra_session", "Mantiene l’accesso dopo il login o la registrazione. Di norma dura un’ora e termina al logout. Il limite è di 8 ore."],
   ["socra_prelaunch_receipt", "Ti permette di proseguire una nuova prenotazione nello stesso browser. Dura fino a 48 ore e viene eliminato quando completi la registrazione."],
   ["socra_invitation", "Conserva la prova di un invito personale mentre accedi o ti registri. Scade insieme all’invito, entro 7 giorni. Puoi anche abbandonare l’invito."],
-  ["socra_monitoring", "Solo per il personale autorizzato, ricorda la verifica aggiuntiva per il monitoraggio. Dura al massimo 8 ore ed entro la sessione."],
 ];
 
 export default function CookiePage() {

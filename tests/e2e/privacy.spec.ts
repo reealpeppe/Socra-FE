@@ -63,7 +63,7 @@ for (const label of ["Rifiuta", "Chiudi senza accettare"]) {
     expect(checks()).toBe(1);
     const banner = page.getByRole("complementary", {name:"Statistiche facoltative"});
     await expect(banner).toBeVisible();
-    await expect(banner).toContainText("senza il testo digitato");
+    await expect(banner).toContainText("Usiamo cookie tecnici e, con il tuo consenso, raccogliamo statistiche per migliorare il sito.");
     expect(await banner.evaluate(el => el.getBoundingClientRect().top >= document.querySelector("form")!.getBoundingClientRect().bottom)).toBe(true);
     await page.getByRole("button", {name:label}).click();
     await expect(email).toHaveValue("test@example.invalid");
@@ -136,8 +136,10 @@ test("no banner when counters are disabled, policy reachable by keyboard", async
   await link.focus();
   await link.press("Enter");
   await expect(page.getByRole("heading", {name:"Cookie e preferenze"})).toBeVisible();
-  for (const name of ["socra_session","socra_invitation","socra_prelaunch_receipt","socra_monitoring"]) {
+  for (const name of ["socra_session","socra_invitation","socra_prelaunch_receipt"]) {
     await expect(page.getByText(name, {exact:true})).toBeVisible();
   }
+  await expect(page.getByRole("main")).not.toContainText(/socra_monitoring|verifica aggiuntiva per il monitoraggio/i);
+  await expect(page.locator("#preferenze")).toContainText("senza il testo digitato");
   expect(events).toEqual([]);
 });
