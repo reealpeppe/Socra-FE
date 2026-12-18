@@ -26,6 +26,7 @@
 }
 
 .inner a {
+  white-space: nowrap;
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 3px;
