@@ -1,8 +1,8 @@
 # Standard web Socra
 
-## Candidata privacy del 12/12/2026
+## Privacy e browser del 18/12/2026
 
-La CSP delle pagine esclude i frame incorporati. Il referrer è limitato alla stessa origine, restano le regole più restrittive sulle route sensibili e viene disattivata la risoluzione DNS speculativa dei link. I report di rete configurati dall’edge restano separati. Audit reale npm completo e runtime a zero, nessuna eccezione, dopo le patch di sviluppo per cross-spawn e minimatch. [Verifiche](testing/2026-12-12-privacy-web.md).
+La CSP delle pagine esclude i frame incorporati. Il referrer è limitato alla stessa origine, restano le regole più restrittive sulle route sensibili e viene disattivata la risoluzione DNS speculativa dei link. I report di rete configurati dall’edge restano separati. Audit reale npm completo e runtime a zero, nessuna eccezione, dopo le patch di sviluppo per cross-spawn e minimatch e l’aggiornamento di semver a 6.3.2 e 7.8.6 per [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6). [Verifiche](testing/2026-12-12-privacy-web.md).
 
 ## Dipendenze del candidato 21/11/2026
 

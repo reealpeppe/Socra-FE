@@ -1,6 +1,10 @@
 # Esperienza pubblica, privacy e prestazioni
 
-Candidata locale del 12/12/2026 su `local/privacy-web-20261212`, basi FE `7714cac` e BE `111a075`. Nessuna pubblicazione. Dettagli sul controllo del dominio pubblico, limiti dell’edge e verifiche legali nel rapporto omonimo di Socra-BE. Regole nelle wiki 06, 07, 11 e 14 della stessa candidata.
+Candidata locale del 12/12/2026 su `local/privacy-web-20261212`, basi FE `7714cac` e BE `111a075`. Il rapporto descrive le misure locali precedenti al rilascio. Dettagli sul controllo del dominio pubblico, limiti dell’edge e verifiche legali nel rapporto omonimo di Socra-BE. Regole nelle wiki 06, 07, 11 e 14 della stessa candidata.
+
+## Versione approvata il 18 dicembre
+
+La frase approvata è «Usiamo cookie tecnici e, con il tuo consenso, raccogliamo statistiche per migliorare il sito.» Il link «Cookie Policy» apre le preferenze. L’audit del 18/12 ha richiesto la correzione di semver indicata nella [baseline](../security-baseline.md). Verificati installazione pulita, audit completo e runtime a zero, 148 test di sicurezza, tipi e build. Nessuna modifica a provider o schema.
 
 ## Revisione del 13 dicembre
 

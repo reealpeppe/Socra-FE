@@ -32,7 +32,7 @@ export function StatisticsChoice({ banner = false }: { banner?: boolean }) {
   return (
     <aside className={styles.banner} aria-label="Statistiche facoltative">
       <div className={styles.inner}>
-        <p>Questo sito utilizza cookie tecnici e, previo consenso, strumenti di analisi statistica.{" "}
+        <p>Usiamo cookie tecnici e, con il tuo consenso, raccogliamo statistiche per migliorare il sito.{" "}
           <Link href="/cookie#preferenze" prefetch={false}>Cookie Policy</Link>
         </p>
         {actions}

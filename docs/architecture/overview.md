@@ -1,8 +1,8 @@
 # Architettura frontend Socra
 
-## Pagine pubbliche e privacy, candidata locale 12/12/2026
+## Pagine pubbliche e privacy, 18/12/2026
 
-La pagina `/cookie` e [StatisticsChoice](../../components/StatisticsChoice.tsx) usano un [unico stato per origine](../../lib/statistics-choice.ts), aggiornato nella scheda e tra schede. Nessun identificativo di analisi. [Contatori](../../components/PrelaunchInteractions.tsx) e [modulo](../../components/PrelaunchSignup.tsx) attendono fase, disponibilità e scelta. Il controllo finale subito prima del fetch esclude anche callback tardive. La preferenza non raggiunge il backend e non condiziona gli invii email. Le regole, i contratti e la vista dei componenti sono nelle wiki 06, 07, 11 e 13 di Socra-BE sullo stesso ramo locale.
+La pagina `/cookie` e [StatisticsChoice](../../components/StatisticsChoice.tsx) usano un [unico stato per origine](../../lib/statistics-choice.ts), aggiornato nella scheda e tra schede. Nessun identificativo di analisi. [Contatori](../../components/PrelaunchInteractions.tsx) e [modulo](../../components/PrelaunchSignup.tsx) attendono fase, disponibilità e scelta. Il controllo finale subito prima del fetch esclude anche callback tardive. La preferenza non raggiunge il backend e non condiziona gli invii email. Le regole, i contratti e la vista dei componenti sono nelle wiki 06, 07, 11 e 13 di Socra-BE sul ramo di rilascio.
 
 La navigazione condivisa e i collegamenti secondari del modulo evitano il prefetch forzato. La pagina di registrazione riusa lo stato di apertura e riserva spazio mentre controlla l’accesso. Il polling della fase evita richieste sovrapposte o in schede nascoste. Le risorse dinamiche mantengono CSP a nonce e cache privata. Il browser riceve il solo Manrope variabile WOFF2 da Next, con preload e fallback metrico. Il comando seguente rigenera il WOFF2 dal TTF originale nella cartella frontend con FontTools 4.69.1 e Brotli 1.2.0.
 

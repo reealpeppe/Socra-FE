@@ -63,7 +63,7 @@ for (const label of ["Rifiuta", "Chiudi senza accettare"]) {
     expect(checks()).toBe(1);
     const banner = page.getByRole("complementary", {name:"Statistiche facoltative"});
     await expect(banner).toBeVisible();
-    await expect(banner).toContainText("Questo sito utilizza cookie tecnici e, previo consenso, strumenti di analisi statistica.");
+    await expect(banner).toContainText("Usiamo cookie tecnici e, con il tuo consenso, raccogliamo statistiche per migliorare il sito.");
     const policy = banner.getByRole("link", {name:"Cookie Policy"});
     await expect(policy).toHaveAttribute("href", "/cookie#preferenze");
     expect(await policy.evaluate(link => link.getClientRects().length)).toBe(1);
