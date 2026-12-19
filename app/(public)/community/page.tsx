@@ -68,7 +68,7 @@ export default function CommunityPage() {
               </div>
             </div>
 
-            <div className={styles.conversation} aria-label="Dal bisogno al percorso">
+            <div className={styles.conversation} role="group" aria-label="Dal bisogno al percorso">
               <article className={styles.voiceCard}>
                 <span className={styles.voiceIcon}><Compass aria-hidden="true" size={20} /></span>
                 <div>

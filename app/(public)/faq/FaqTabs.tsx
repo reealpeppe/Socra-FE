@@ -204,7 +204,6 @@ export function FaqTabs() {
         className={styles.panel}
         id="faq-panel"
         role="tabpanel"
-        tabIndex={0}
       >
         {displayed.map((faq) => (
           <details

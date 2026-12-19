@@ -52,7 +52,7 @@ export function PrelaunchGate({ children }: { children: React.ReactNode }) {
     onRetry={refreshClientSession} />;
 
   if (!user.prelaunch_blocked) return <PersistentAppShell><EmailVerificationGate>{children}</EmailVerificationGate></PersistentAppShell>;
-  if (destination !== pathname) return <main className={styles.areaMain} id="main-content"><p role="status">Ti accompagniamo alla tua area…</p></main>;
+  if (destination !== pathname) return <main className={styles.areaMain} id="main-content" tabIndex={-1}><p role="status">Ti accompagniamo alla tua area…</p></main>;
   return <PrelaunchModeContext.Provider value={true}><PrelaunchFrame user={user}>
     {personal ? <PersonalAppContent>{children}</PersonalAppContent>
       : <PrelaunchArea key={user.id} user={user} roleEditor={pathname === "/prelancio/prepara"} completion={pathname === "/prelancio/profilo-pronto"} />}

@@ -49,7 +49,7 @@ export function PrelaunchCompleteProfile({ browser = false }: { browser?: boolea
   }, [browser]);
 
   if (confirm) return <EmailVerificationFlow kind="prelaunch" token={confirm.token} email={confirm.email} />;
-  if (access) return <main className={styles.page} id="main-content"><div className={styles.content}>
+  if (access) return <main className={styles.page} id="main-content" tabIndex={-1}><div className={styles.content}>
     <h1>Il tuo indirizzo è già confermato.</h1>
     <p>Il profilo è salvato. Accedi per ritrovarlo nella tua area.</p>
     <LoginForm compact />
@@ -73,7 +73,7 @@ export function PrelaunchCompleteProfile({ browser = false }: { browser?: boolea
       {error && <p className={styles.error} role="alert">{error}</p>}
     </div>
   )} />;
-  return <main className={styles.page} id="main-content"><div className={styles.content}>
+  return <main className={styles.page} id="main-content" tabIndex={-1}><div className={styles.content}>
     {error ? <>
       <h1>Riprendiamo da qui.</h1>
       <p role="alert">{error}</p>

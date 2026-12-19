@@ -34,7 +34,7 @@ test("fresh public pages use only first-party resources, no storage or optional 
     if (route.request().resourceType() === "font") fonts.push(url.pathname);
     return route.fallback();
   });
-  for (const path of ["/", "/privacy", "/prelancio/privacy", "/cookie", "/prelancio", "/register", "/login"]) {
+  for (const path of ["/", "/privacy", "/prelancio/privacy", "/cookie", "/accessibilita", "/prelancio", "/register", "/login"]) {
     const response = await page.goto(path);
     expect(response!.headers()["content-security-policy"]).toContain("frame-src 'none'");
     expect(response!.headers()["x-dns-prefetch-control"]).toBe("off");

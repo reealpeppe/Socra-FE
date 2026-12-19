@@ -26,14 +26,14 @@ export function PrelaunchThanks() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
-  if (loading) return <main className={styles.page} id="main-content"><div className={styles.wide}><p className={styles.center} role="status">Verifica della prenotazione…</p></div></main>;
-  if (unavailable) return <main className={styles.page} id="main-content"><div className={styles.content}>
+  if (loading) return <main className={styles.page} id="main-content" tabIndex={-1}><div className={styles.wide}><p className={styles.center} role="status">Verifica della prenotazione…</p></div></main>;
+  if (unavailable) return <main className={styles.page} id="main-content" tabIndex={-1}><div className={styles.content}>
     <h1>Riprendiamo tra un momento.</h1><p role="alert">Non riusciamo a recuperare la tua prenotazione. Riprova tra poco.</p>
     <button className="button dark" onClick={() => window.location.reload()}>Riprova</button>
     <p><Link href="/login">Hai già creato un account? Accedi</Link></p>
   </div></main>;
 
-  if (!email) return <main className={styles.page} id="main-content"><div className={styles.returnContent}>
+  if (!email) return <main className={styles.page} id="main-content" tabIndex={-1}><div className={styles.returnContent}>
     <header className={styles.center}>
       <h1>Riprendi da dove eri rimasto.</h1>
       <p>Se hai già creato il tuo account, accedi per ritrovare il profilo e continuare da dove eri rimasto.</p>
@@ -42,7 +42,7 @@ export function PrelaunchThanks() {
     <p className={styles.center}>Hai lasciato solo l’email? Riprendi dal link che hai ricevuto oppure <Link href="/prelancio">Richiedi un nuovo link</Link>.</p>
   </div></main>;
 
-  return <main className={styles.page} id="main-content"><div className={styles.wide}>
+  return <main className={styles.page} id="main-content" tabIndex={-1}><div className={styles.wide}>
     <header className={styles.center}>
       <span className={styles.confirmMark}><Check size={30} strokeWidth={2.4} aria-hidden="true" /></span>
       <p className={styles.eyebrow}>Il primo passo è fatto</p>

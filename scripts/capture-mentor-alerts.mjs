@@ -82,7 +82,7 @@ try {
     await expect(page.getByRole('status').filter({ hasText: 'Le notifiche sono attive' })).toBeVisible();
     await page.getByRole('link', { name: 'Gestisci gli avvisi nelle impostazioni' }).click();
     await expect(page).toHaveURL(/\/settings#mentor-alerts$/);
-    const toggle = page.getByRole('switch', { name: 'Avvisi sui mentor via email', exact: true });
+    const toggle = page.getByRole('switch', { name: 'Avvisami quando c’è un mentor per i miei obiettivi', exact: true });
     await expect(toggle).toBeChecked();
     await page.locator('#mentor-alerts').evaluate(element => element.scrollIntoView({ block: 'start' }));
     await capture('settings');

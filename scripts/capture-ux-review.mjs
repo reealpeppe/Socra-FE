@@ -350,7 +350,7 @@ try {
     // Only this local learner fixture is changed; restore offers for the next viewport.
     try {
       await page.goto("/settings");
-      const availability = page.getByRole("switch", { name: "Disponibilità come mentor" });
+      const availability = page.getByRole("switch", { name: "Ricevi richieste compatibili" });
       await availability.focus();
       await availability.press("Space");
       await expect(availability).toBeChecked();

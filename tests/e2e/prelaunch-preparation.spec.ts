@@ -103,7 +103,7 @@ test('settings keeps editable personal details and experience without operationa
   await expect(page.getByRole('textbox', { name: 'Nome', exact: true })).toBeEditable();
   await expect(page.getByRole('textbox', { name: 'Cognome', exact: true })).toBeEditable();
   await expect(page.getByRole('link', { name: /profilo pubblico/i })).toHaveCount(0);
-  await expect(page.getByRole('switch', { name: 'Disponibilità come mentor' })).toHaveCount(0);
+  await expect(page.getByRole('switch', { name: 'Ricevi richieste compatibili' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Avvisi email' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Torna alla tua area', exact: true })).toBeVisible();
   await expect(page.getByText('Email confermata', { exact: true })).toBeVisible();

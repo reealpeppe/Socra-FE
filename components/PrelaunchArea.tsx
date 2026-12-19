@@ -52,7 +52,7 @@ export function PrelaunchFrame({ user, children }: { user: UserMe; children: Rea
       </div>
       {error && <p className={styles.error} role="alert">Non siamo riusciti a chiudere la sessione di {user.username}. Riprova.</p>}
     </header>
-    <main className={styles.areaMain} id="main-content">{children}</main>
+    <main className={styles.areaMain} id="main-content" tabIndex={-1}>{children}</main>
   </div>;
 }
 

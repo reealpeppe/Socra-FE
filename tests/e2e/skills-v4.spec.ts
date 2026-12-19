@@ -69,7 +69,7 @@ for (const source of ["settings", "experience"] as const) {
     });
     await page.goto(source === "settings" ? "/settings" : "/competenze");
     if (source === "settings") {
-      const availability = page.getByRole("switch", { name: "Disponibilità come mentor" });
+      const availability = page.getByRole("switch", { name: "Ricevi richieste compatibili" });
       await availability.focus();
       await availability.press("Space");
       await expect(page.getByText("Disponibilità come mentor disattivata.", { exact: true })).toBeVisible();
@@ -102,7 +102,7 @@ for (const source of ["settings", "experience"] as const) {
     expect(profile.mentor_skills).toEqual([]);
     expect(profile.known_skills).toEqual(source === "settings" ? ["etf_read"] : []);
     await page.goto("/settings");
-    const availability = page.getByRole("switch", { name: "Disponibilità come mentor" });
+    const availability = page.getByRole("switch", { name: "Ricevi richieste compatibili" });
     await expect(availability).not.toBeChecked();
     await expect(availability).toBeDisabled();
   });
@@ -234,7 +234,7 @@ test("settings changes offered skills while retaining a global pause", async ({ 
   await page.goto("/settings");
   await page.getByRole("checkbox", { name: "Offri: Confrontare due ETF", exact: true }).check();
   await page.getByRole("button", { name: "Salva capacità offerte" }).click();
-  await expect(page.getByRole("switch", { name: "Disponibilità come mentor", exact: true })).not.toBeChecked();
+  await expect(page.getByRole("switch", { name: "Ricevi richieste compatibili", exact: true })).not.toBeChecked();
   await expect(page.getByText("Capacità offerte aggiornate.", { exact: true })).toBeVisible();
   expect(sent).toMatchObject({ known_skills: ["etf_read", "etf_compare"], mentor_skills: ["etf_read", "etf_compare"] });
   expect(sent).not.toHaveProperty("section_d");

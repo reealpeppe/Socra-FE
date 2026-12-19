@@ -488,7 +488,7 @@ function AppShellContent({ children, currentTab, primaryAction }: AppShellConten
       <div className="cluster"><Link prefetch={true} href="/settings" className="button secondary">Account</Link><button className="button secondary" onClick={logout} disabled={logoutLoading}>{logoutLoading ? "Uscita…" : "Esci"}</button></div>
     </header>
     {logoutError ? <p className="error" role="alert">{logoutError}</p> : null}
-    <main id="main-content" className="onboarding-main">{children}</main>
+    <main id="main-content" tabIndex={-1} className="onboarding-main">{children}</main>
   </div>;
 
   return (
@@ -592,7 +592,7 @@ function AppShellContent({ children, currentTab, primaryAction }: AppShellConten
                 type="button"
                 aria-label={notificationLabel}
                 aria-expanded={notificationsOpen}
-                aria-controls="notifications-menu"
+                aria-controls={notificationsOpen ? "notifications-menu" : undefined}
                 aria-haspopup="dialog"
                 onClick={() => {
                   setAccountOpen(false);
@@ -659,7 +659,7 @@ function AppShellContent({ children, currentTab, primaryAction }: AppShellConten
                 type="button"
                 aria-label={accountButtonLabel}
                 aria-expanded={accountOpen}
-                aria-controls="account-menu"
+                aria-controls={accountOpen ? "account-menu" : undefined}
                 aria-haspopup="dialog"
                 disabled={sessionState === "loading"}
                 onClick={() => {

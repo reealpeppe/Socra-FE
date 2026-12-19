@@ -72,7 +72,7 @@ function TourContent() {
         <p className="muted">Tre passaggi, nessuna promessa di rendimento e nessuna dinamica da “guru”.</p>
       </div>
 
-      <div className="tour-progress" aria-label={`Passaggio ${current + 1} di ${STEPS.length}`}>
+      <div className="tour-progress" role="group" aria-label={`Passaggio ${current + 1} di ${STEPS.length}`}>
         {STEPS.map((step, index) => (
           <button
             key={step.title}

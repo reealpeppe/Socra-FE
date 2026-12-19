@@ -71,7 +71,10 @@ export function PublicNavbar() {
   return (
     <>
       <a className="skip-link" href="#main-content">Vai al contenuto principale</a>
-      <nav className={styles.nav} aria-label="Navigazione pubblica">
+      <nav className={styles.nav} aria-label="Navigazione pubblica"
+        onBlur={(event) => {
+          if (mobileOpen && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) closeMobileMenu();
+        }}>
         <Link prefetch={false}
           href="/"
           className={styles.brandLink}
@@ -113,7 +116,7 @@ export function PublicNavbar() {
             <span className={styles.sessionLoading} role="status">Verifica sessione…</span>
           )}
           <button
-            aria-controls="public-mobile-menu"
+            aria-controls={mobileOpen ? "public-mobile-menu" : undefined}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? "Chiudi menu" : "Apri menu"}
             className={styles.mobileToggle}
@@ -202,6 +205,10 @@ export function PublicFooter() {
             <Link prefetch={false} aria-current={pathname === "/cookie" ? "page" : undefined}
               className={styles.footerLink} href="/cookie#preferenze">
               Cookie e preferenze
+            </Link>
+            <Link prefetch={false} aria-current={pathname === "/accessibilita" ? "page" : undefined}
+              className={styles.footerLink} href="/accessibilita">
+              Accessibilità
             </Link>
             <span className={styles.footerContact}>Contatti: <a className={styles.footerLink} href="mailto:info@socra.it">info@socra.it</a></span>
           </nav>

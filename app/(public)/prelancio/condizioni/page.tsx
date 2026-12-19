@@ -1,7 +1,7 @@
 import Link from "next/link";
 import styles from "@/components/Prelaunch.module.css";
 export const metadata = {title:"Condizioni dei bonus pre-lancio — Socra"};
-export default function Page(){return <main className={styles.page} id="main-content"><article className={styles.terms}>
+export default function Page(){return <main className={styles.page} id="main-content" tabIndex={-1}><article className={styles.terms}>
   <p className="eyebrow">Pre-lancio Socra</p>
   <h1>Un grazie a chi parte con noi.</h1>
   <p>I bonus pre-lancio sono crediti extra rispetto alla dotazione iniziale. Un coin corrisponde a un credito Socra. Servono per i percorsi su Socra: non si acquistano, non si convertono in denaro e non sono trasferibili.</p>

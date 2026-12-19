@@ -53,7 +53,7 @@ export function LoginForm({ onSuccess, initialIdentifier = "", compact = false, 
     <form aria-describedby={error ? id + "-error" : undefined} className={styles.form} method="post" onSubmit={onSubmit}>
       <div className={styles.field}>
         <label className={styles.label} htmlFor={id + "-identifier"}>Username o email</label>
-        <input aria-invalid={!!error} autoComplete="username" className={styles.input} id={id + "-identifier"}
+        <input aria-invalid={!!error} aria-describedby={error ? id + "-error" : undefined} autoComplete="username" className={styles.input} id={id + "-identifier"}
           name="identifier" maxLength={255} required spellCheck={false} type="text" value={identifier}
           readOnly={!!initialIdentifier} disabled={loading}
           onChange={event => { setIdentifier(event.target.value); setError(null); }} />
@@ -61,7 +61,7 @@ export function LoginForm({ onSuccess, initialIdentifier = "", compact = false, 
       <div className={styles.field}>
         <label className={styles.label} htmlFor={id + "-password"}>Password</label>
         <div className={styles.passwordRow}>
-          <input aria-invalid={!!error} autoComplete="current-password" className={styles.input} id={id + "-password"}
+          <input aria-invalid={!!error} aria-describedby={error ? id + "-error" : undefined} autoComplete="current-password" className={styles.input} id={id + "-password"}
             name="password" required maxLength={1024} type={showPassword ? "text" : "password"} value={password}
             disabled={loading} onChange={event => { setPassword(event.target.value); setError(null); }} />
           <button aria-label={showPassword ? "Nascondi password" : "Mostra password"} className={styles.togglePassword}

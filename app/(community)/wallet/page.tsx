@@ -17,8 +17,8 @@ const dateFormatter = new Intl.DateTimeFormat("it-IT", {
 const TX_TYPE_STYLES: Record<string, { background: string; color: string; label: string }> = {
   earn:  { background: "var(--brand-blue-soft)", color: "var(--brand-blue)", label: "Accredito" },
   reward: { background: "var(--brand-blue-soft)", color: "var(--brand-blue)", label: "Percorso completato" },
-  bonus: { background: "#fef3c7", color: "#b07d1a", label: "Bonus" },
-  spend: { background: "#fee2e2", color: "#dc2626", label: "Utilizzo" },
+  bonus: { background: "#fef3c7", color: "var(--honey-ink)", label: "Bonus" },
+  spend: { background: "#fee2e2", color: "var(--danger)", label: "Utilizzo" },
 };
 
 const TX_REASON_LABELS: Record<string, string> = {
@@ -140,7 +140,7 @@ export default function WalletPage() {
               {transactions.map((row) => {
                 const typeStyle = row.reason === "credit_advance_used" || row.reason === "credit_advance_settled"
                   ? { background: "var(--honey-soft, #fff4dd)", color: "var(--honey-ink, #8b5a0b)", label: row.reason === "credit_advance_used" ? "Anticipo" : "Compensazione" }
-                  : TX_TYPE_STYLES[row.type] ?? { background: "#f3f4f6", color: "#6b7280", label: row.type };
+                  : TX_TYPE_STYLES[row.type] ?? { background: "#f3f4f6", color: "var(--muted)", label: row.type };
                 const isPositive = row.amount >= 0;
                 return (
                   <div className="wallet-tx-row" key={row.id}>
@@ -163,7 +163,7 @@ export default function WalletPage() {
                     </div>
                     <span
                       className="wallet-tx-amount"
-                      style={{ color: isPositive ? "var(--brand-blue)" : "#dc2626" }}
+                      style={{ color: isPositive ? "var(--brand-blue)" : "var(--danger)" }}
                     >
                       {row.amount > 0 ? `+${row.amount}` : row.amount}
                     </span>
@@ -199,7 +199,7 @@ export default function WalletPage() {
           background: #fee2e2;
           border: 1px solid #fca5a5;
           border-radius: var(--radius-sm);
-          color: #dc2626;
+          color: var(--danger);
           font-size: 0.875rem;
           display: flex;
           flex-wrap: wrap;
@@ -266,7 +266,7 @@ export default function WalletPage() {
           font-weight: 600;
         }
         .wallet-summary-item.positive { color: var(--brand-blue); }
-        .wallet-summary-item.negative { color: #dc2626; }
+        .wallet-summary-item.negative { color: var(--danger); }
         .wallet-tx-list {
           display: grid;
           gap: 0;

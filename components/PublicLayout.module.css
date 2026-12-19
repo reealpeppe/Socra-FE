@@ -391,6 +391,8 @@
 .actionGold, .actionDark, .actionOutline, .actionOnDark { border-radius: 8px; font-weight: 650; min-height: 48px; padding: 12px 22px; transition: background-color var(--duration-ui) ease, color var(--duration-ui) ease, border-color var(--duration-ui) ease, transform var(--duration-press) var(--ease-out); }
 .actionGold:active, .actionDark:active, .actionOutline:active, .actionOnDark:active, .navCta:active { transform: scale(.98); }
 .navLink:focus-visible, .loginLink:focus-visible, .navCta:focus-visible, .brandLink:focus-visible, .mobileToggle:focus-visible, .actionGold:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.footer .brandLink:focus-visible, .footerLink:focus-visible { outline-color: white; }
+.actionGold:focus-visible { box-shadow: 0 0 0 4px white; }
 .footer { background: var(--ink); }
 .footerTagline, .copyright, .footerNavLabel { color: #b9bfc3; }
 .footerLink { color: #d4d8da; }
@@ -448,6 +450,11 @@
     position: fixed;
     right: 0;
     top: 64px;
+    max-height: calc(100vh - 64px);
+    max-height: calc(100dvh - 64px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: 8px;
     transform-origin: top;
     transition: opacity var(--duration-ui) var(--ease-out), transform var(--duration-ui) var(--ease-out);
   }

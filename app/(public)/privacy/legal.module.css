@@ -127,7 +127,7 @@
 }
 
 .cookieHero { padding-block: clamp(32px, 4vw, 56px); }
-.cookieHero h1 { font-size: clamp(2.1rem, 5vw, 4rem); max-width: none; line-height: 1.08; }
+.cookieHero h1 { font-size: clamp(2.1rem, 5vw, 4rem); max-width: none; line-height: 1.08; overflow-wrap: anywhere; }
 .cookieHero .lead { margin-top: 16px; }
 .cookieContent { padding-top: clamp(22px, 3vw, 36px); }
 .cookies { margin: 0; }

@@ -19,7 +19,8 @@
     background-color 150ms ease,
     border-color 150ms ease,
     color 150ms ease;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .tab:hover {
@@ -117,15 +118,11 @@
 
 @media (max-width: 600px) {
   .tabList {
-    flex-wrap: nowrap;
-    margin-inline: -16px;
-    overflow-x: auto;
-    padding: 3px 16px 10px;
-    scrollbar-width: thin;
+    margin-bottom: 20px;
   }
 
   .tab {
-    min-height: 44px;
+    padding-inline: 12px;
   }
 
   .summary {

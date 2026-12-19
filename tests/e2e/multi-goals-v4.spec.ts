@@ -24,6 +24,10 @@ test('aggregate_card_lists_two_themes_and_sends_selected_goal',async({page,baseU
   const state=await fixture(page,baseURL!);await page.goto('/matching');
   const card=page.locator('[data-person-id="m-0"]');
   await expect(card).toContainText('ETF');await expect(card).toContainText('Azioni');
+  const person=await card.getByRole('heading').innerText();
+  await expect(card.getByRole('group',{name:'Obiettivi su Azioni con '+person})).toBeVisible();
+  await expect(card.getByRole('link',{name:'Vedi profilo'})).toHaveAccessibleDescription(person);
+  await expect(card.getByRole('button',{name:'Chiedi un confronto'})).toHaveAccessibleDescription(person);
   await card.getByRole('button',{name:'Chiedi un confronto'}).click();
   const dialog=page.getByRole('dialog');
   await dialog.getByRole('radio',{name:/Azioni/}).check();

@@ -274,28 +274,28 @@ export default function SettingsPage() {
             disabled={savingMentorStatus || savingTopic !== null} /> : null}
           <div className="settings-switch-row">
             <label htmlFor="mentor-availability">
-              <strong>Ricevi richieste compatibili</strong>
-              <p id="mentor-availability-hint" className="settings-account-note">
+              <strong id="mentor-availability-name">Ricevi richieste compatibili</strong>
+              <span id="mentor-availability-hint" className="settings-account-note">
                 {!me?.is_coach && !canEnableMentor
                      ? "Seleziona prima almeno un’attività su cui vuoi aiutare."
                     : !me?.is_coach
                       ? "Attivala per ricevere richieste sugli strumenti che hai selezionato."
                     : "Puoi disattivarla in qualsiasi momento. I percorsi già aperti non vengono interrotti."}
-              </p>
+              </span>
             </label>
-            <label className="settings-switch">
+            <span className="settings-switch">
               <input
                 id="mentor-availability"
                 type="checkbox"
                 role="switch"
-                aria-label="Disponibilità come mentor"
+                aria-labelledby="mentor-availability-name"
                 aria-describedby="mentor-availability-hint"
                 checked={!!me?.is_coach}
                 disabled={!me || savingMentorStatus || (!me.is_coach && (!canEnableMentor || !mentorRulesAllowed))}
                 onChange={(event) => updateMentorStatus(event.target.checked)}
               />
               <span aria-hidden />
-            </label>
+            </span>
           </div>
           {savingMentorStatus ? <p className="settings-account-note" role="status">Salvataggio preferenza…</p> : null}
           {skills ? <SkillCatalogBoundary legacy={null}>{catalog => <SkillMentorPreferences catalog={catalog} profile={skills} rulesAllowed={mentorRulesAllowed} rulesVersion={mentorRulesVersion} onSaved={(next, acceptedVersion) => {
@@ -330,7 +330,7 @@ export default function SettingsPage() {
                         {safetyCorrectable ? <span className="settings-topic-warning">Rivedi lo scenario di sicurezza per renderti disponibile</span> : null}
                         {readOnly ? <span className="settings-topic-warning">Non disponibile per il profilo attuale</span> : null}
                       </label>
-                      <label className="settings-switch">
+                      <span className="settings-switch">
                         <input
                           id={`mentor-topic-${option.value}`}
                           type="checkbox"
@@ -341,7 +341,7 @@ export default function SettingsPage() {
                           onChange={(event) => updateTopicPreference(option.value, event.target.checked)}
                         />
                         <span aria-hidden />
-                      </label>
+                      </span>
                     </div>
                     {needsScenario && scenario ? (
                       <fieldset className="settings-safety-scenario">
@@ -527,13 +527,18 @@ export default function SettingsPage() {
           position: relative;
         }
         .settings-switch input {
-          height: 1px;
+          height: 100%;
+          inset: 0;
+          margin: 0;
+          cursor: pointer;
           opacity: 0;
           position: absolute;
-          width: 1px;
+          width: 100%;
+          z-index: 1;
         }
+        .settings-switch input:disabled { cursor: not-allowed; }
         .settings-switch span {
-          background: var(--line);
+          background: var(--control-line);
           border-radius: 999px;
           cursor: pointer;
           display: block;
@@ -563,6 +568,12 @@ export default function SettingsPage() {
         .settings-switch input:focus-visible + span {
           outline: 3px solid var(--brand-blue);
           outline-offset: 2px;
+        }
+        @media (forced-colors: active) {
+          .settings-switch span { border: 2px solid ButtonText; }
+          .settings-switch span::after { background: ButtonText; top: 1px; left: 1px; }
+          .settings-switch input:checked + span { border-color: Highlight; }
+          .settings-switch input:focus-visible + span { outline-color: Highlight; }
         }
         .settings-switch input:disabled + span {
           cursor: not-allowed;

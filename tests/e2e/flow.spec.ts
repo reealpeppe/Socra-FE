@@ -312,7 +312,7 @@ test("settings keeps saved topic preferences neutral when the global mentor swit
   await expect(page.getByRole("switch", { name: "Mentorship su ETF" })).toBeChecked();
   await expect(page.getByText("Non attiva con la risposta indicata")).toHaveCount(0);
   await expect(page.getByText("Attivala per ricevere richieste sugli strumenti che hai selezionato.")).toBeVisible();
-  await expect(page.getByRole("switch", { name: "Disponibilità come mentor" })).toBeEnabled();
+  await expect(page.getByRole("switch", { name: "Ricevi richieste compatibili" })).toBeEnabled();
 });
 
 test("settings keeps high-risk topics read-only when a general guardrail blocks mentorship", async ({ page }) => {

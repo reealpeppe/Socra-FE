@@ -39,7 +39,7 @@ export function PrelaunchPublicBoundary({ children }: { children: React.ReactNod
   }, [entry, pathname, router]);
 
   if (!entry || checked?.path === pathname && checked.state === "show") return children;
-  return <main className={`${styles.page} ${styles.pending}`} id="main-content"><div className={styles.content}>
+  return <main className={`${styles.page} ${styles.pending}`} id="main-content" tabIndex={-1}><div className={styles.content}>
     {checked?.path === pathname && checked.state === "error" ? <>
       <p role="alert">Non riusciamo a verificare l’accesso. Riprova tra poco.</p>
       <button className="button secondary" onClick={() => window.location.reload()}>Riprova</button>

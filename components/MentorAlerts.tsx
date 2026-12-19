@@ -75,8 +75,8 @@ export function MentorAlerts({ ownerId, settings = false }: { ownerId: string; s
       <h2 id="mentor-alert-title">Nessun mentor giusto per te, per ora</h2>
     </>}
     {settings ? <div className="settings-switch-row">
-      <label htmlFor="mentor-alert-email"><strong>Avvisami quando c’è un mentor per i miei obiettivi</strong><p className="settings-account-note" id="mentor-alert-hint">Ricevi un’email quando sarà disponibile una persona che può aiutarti. Puoi disattivare questi avvisi in qualsiasi momento.</p></label>
-      <label className="settings-switch"><input id="mentor-alert-email" type="checkbox" role="switch" aria-label="Avvisi sui mentor via email" aria-describedby="mentor-alert-hint" checked={preference?.enabled ?? false} disabled={!preference || busy} onChange={event => void save(event.target.checked)} /><span aria-hidden="true" /></label>
+      <label htmlFor="mentor-alert-email"><strong id="mentor-alert-name">Avvisami quando c’è un mentor per i miei obiettivi</strong><span className="settings-account-note" id="mentor-alert-hint">Ricevi un’email quando sarà disponibile una persona che può aiutarti. Puoi disattivare questi avvisi in qualsiasi momento.</span></label>
+      <span className="settings-switch"><input id="mentor-alert-email" type="checkbox" role="switch" aria-labelledby="mentor-alert-name" aria-describedby="mentor-alert-hint" checked={preference?.enabled ?? false} disabled={!preference || busy} onChange={event => void save(event.target.checked)} /><span aria-hidden="true" /></span>
     </div> : <p>{preference?.enabled ? "Ti avviseremo via email quando sarà disponibile un mentor in linea con i tuoi obiettivi." : "Attiva gli avvisi via email: ti scriveremo quando sarà disponibile un mentor in linea con i tuoi obiettivi."}</p>}
     {!preference && !error ? <p role="status">Caricamento preferenza…</p> : null}
     {error ? <div className={styles.error} role="alert"><p>{error}</p>{!preference ? <button className="button secondary" type="button" onClick={() => setAttempt(value => value + 1)}>Riprova preferenza</button> : null}</div> : null}

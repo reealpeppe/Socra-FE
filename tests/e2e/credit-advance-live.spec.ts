@@ -51,7 +51,7 @@ test("credit advance lifecycle with real APIs and screenshots", async ({ page, b
   await page.goto("/wallet");
   await expect(page.locator(".wallet-stat-value")).toHaveText("2");
   await capture("ordinary");
-  await page.locator('button[aria-controls="account-menu"]').click();
+  await page.getByRole("button", { name: /Apri il menu account di/ }).click();
   await page.getByRole("button", { name: /Esci/ }).click();
   await login(viewport);
   expect(await wallet()).toMatchObject({ balance: 0, available_balance: 1, advance_available: 1, advance_used: 0 });

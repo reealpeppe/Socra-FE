@@ -99,13 +99,13 @@ export function PrelaunchSignupForm({ state, error: unavailable }: ReturnType<ty
       </ul> : null}
     </header>
     {state?.phase === "open" ? <div className={styles.success}><p>Socra è aperta. Puoi creare il tuo account.</p><Link className="button dark" href="/register">Entra nella community</Link></div> :
-      <form onSubmit={submit} className={styles.reservationForm}>
+      <form onSubmit={submit} className={styles.reservationForm} aria-describedby={error || unavailable ? "launch-error" : undefined}>
         {inviter && <p className={styles.inviteNotice}><strong>{inviter} ti ha invitato su Socra.</strong> Lascia la tua email e accetta l’invito.</p>}
         {inviteState === "loading" && <p role="status">Verifica dell’invito…</p>}
         {inviteState === "invalid" && <p role="status">Questo invito non è disponibile. Puoi comunque richiedere il tuo link.</p>}
         <label className={styles.field} htmlFor="launch-email">La tua email</label>
         <div className={styles.reservationRow}>
-          <input id="launch-email" name="email" type="email" ref={emailField} autoComplete="email" spellCheck={false} placeholder="nome@esempio.it" required maxLength={255} value={email} onChange={e => setEmail(e.target.value)} disabled={busy}
+          <input id="launch-email" aria-describedby="launch-hint" name="email" type="email" ref={emailField} autoComplete="email" spellCheck={false} placeholder="nome@esempio.it" required maxLength={255} value={email} onChange={e => setEmail(e.target.value)} disabled={busy}
             onFocus={() => {
               if (!measure || reported.current.focused) return;
               reported.current.focused = true;
@@ -119,18 +119,18 @@ export function PrelaunchSignupForm({ state, error: unavailable }: ReturnType<ty
           <input name="website" tabIndex={-1} autoComplete="off" value={website} onChange={e => setWebsite(e.target.value)} />
         </label></div>
         <label className={styles.consent}><input name="accepted" type="checkbox" required checked={accepted} onChange={e => setAccepted(e.target.checked)} disabled={busy} />
-          <span>Richiedo il link e dichiaro di aver letto l’<Link href="/prelancio/privacy" prefetch={false}>informativa privacy</Link>.</span>
+          <span>Richiedo il link e dichiaro di aver letto l’<Link href="/prelancio/privacy" prefetch={false}>informativa privacy</Link> <span className={styles.optional}>(obbligatorio)</span>.</span>
         </label>
         <label className={styles.consent}><input name="updates_opt_in" type="checkbox" checked={updates} onChange={e => setUpdates(e.target.checked)} disabled={busy} />
           <span>Voglio ricevere aggiornamenti e promemoria sul lancio <span className={styles.optional}>(facoltativo)</span>.</span>
         </label>
-        {error || unavailable ? <p className={styles.error} role="alert">{error || "Il servizio non è disponibile. Riprova tra poco."}</p> : null}
+        {error || unavailable ? <p className={styles.error} id="launch-error" role="alert">{error || "Il servizio non è disponibile. Riprova tra poco."}</p> : null}
         {inviter && <button type="button" className="button ghost" disabled={busy} onClick={() => {
           referral.current = "";
           try { sessionStorage.removeItem(invitationKey); } catch { /* The in-memory choice still applies. */ }
           setInviter(null); setError(null);
         }}>Continua senza invito</button>}
-        <p className={styles.fine}>Riceverai un link personale per confermare il tuo indirizzo. <Link href="/prelancio/condizioni" prefetch={false}>Condizioni del pre-lancio</Link>.</p>
+        <p className={styles.fine}><span id="launch-hint">Riceverai un link personale per confermare il tuo indirizzo.</span> <Link href="/prelancio/condizioni" prefetch={false}>Condizioni del pre-lancio</Link>.</p>
         {state && !state.email_delivery_enabled && <p className={styles.fine}>Anteprima locale. L’invio delle email è disattivato.</p>}
       </form>}
     <p className={styles.returnLink}>Hai già un account? <Link href="/login?accesso=1" prefetch={false}>Accedi</Link></p>

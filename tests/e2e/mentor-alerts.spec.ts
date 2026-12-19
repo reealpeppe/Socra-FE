@@ -33,7 +33,7 @@ test("empty matching saves alert preference and keeps it after reload", async ({
 test("settings can revoke alerts and matching offers opt in again", async ({ page, baseURL }) => {
   const state = await alerts(page, baseURL!, true);
   await page.goto("/settings");
-  const toggle = page.getByRole("switch", { name: "Avvisi sui mentor via email", exact: true });
+  const toggle = page.getByRole("switch", { name: "Avvisami quando c’è un mentor per i miei obiettivi", exact: true });
   await expect(toggle).toBeChecked();
   await toggle.click();
   await expect(toggle).not.toBeChecked();
@@ -95,12 +95,12 @@ test("public unsubscribe keeps token in memory and waits for explicit confirmati
 test("changing session invalidates the old account preference before any new write", async ({ page, baseURL }) => {
   const state = await alerts(page, baseURL!, true);
   await page.goto("/settings");
-  await expect(page.getByRole("switch", { name: "Avvisi sui mentor via email", exact: true })).toBeEnabled();
+  await expect(page.getByRole("switch", { name: "Avvisami quando c’è un mentor per i miei obiettivi", exact: true })).toBeEnabled();
   await page.evaluate(() => {
     localStorage.setItem("socra-session-change", "new-account-session");
     window.dispatchEvent(new Event("socra:session-refresh"));
   });
   await expect(page.getByText("La sessione è cambiata. Ricarica la pagina per gestire gli avvisi.", { exact: true })).toBeVisible();
-  await expect(page.getByRole("switch", { name: "Avvisi sui mentor via email", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("switch", { name: "Avvisami quando c’è un mentor per i miei obiettivi", exact: true })).toHaveCount(0);
   expect(state.writes).toBe(0);
 });

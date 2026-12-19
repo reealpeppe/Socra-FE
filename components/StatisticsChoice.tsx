@@ -2,25 +2,33 @@
 
 import { X } from "lucide-react";
 import Link from "next/link";
+import { useRef } from "react";
 import { chooseStatistics, useStatisticsChoice } from "@/lib/statistics-choice";
 import styles from "./StatisticsChoice.module.css";
 
 export function StatisticsChoice({ banner = false }: { banner?: boolean }) {
   const choice = useStatisticsChoice();
+  const status = useRef<HTMLParagraphElement>(null);
   if (banner && choice !== null) return null;
+
+  function save(value: "yes" | "no") {
+    chooseStatistics(value);
+    // Keep the keyboard in the preferences section when its button disappears.
+    if (!banner) status.current?.focus();
+  }
 
   const actions = (
     <div className={styles.actions}>
-      {choice !== "no" && <button type="button" onClick={() => chooseStatistics("no")}>
+      {choice !== "no" && <button type="button" onClick={() => save("no")}>
         {choice === "yes" ? "Revoca" : "Rifiuta"}
       </button>}
-      {choice !== "yes" && <button type="button" onClick={() => chooseStatistics("yes")}>Accetta</button>}
+      {choice !== "yes" && <button type="button" onClick={() => save("yes")}>Accetta</button>}
     </div>
   );
 
   if (!banner) return (
     <div className={styles.settings}>
-      <p role="status">{choice === "unavailable"
+      <p ref={status} role="status" tabIndex={-1}>{choice === "unavailable"
         ? "Statistiche disattivate. Il browser non permette di salvare la scelta."
         : choice === "yes" ? "Statistiche facoltative attive in questo browser."
         : choice === "no" ? "Hai rifiutato le statistiche in questo browser."

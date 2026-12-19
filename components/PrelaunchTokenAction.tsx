@@ -21,7 +21,7 @@ export function PrelaunchTokenAction({action}:{action:"confirm"|"unsubscribe"}) 
     finally{setBusy(false);}
   }
   const confirming=action==="confirm";
-  return <main className={styles.page} id="main-content"><div className={styles.content}>
+  return <main className={styles.page} id="main-content" tabIndex={-1}><div className={styles.content}>
     <h1>{confirming ? "Ci sentiamo al lancio." : "Annulla le comunicazioni di pre-lancio"}</h1>
     {success ? <div className={styles.success} role="status">{confirming ? "Indirizzo confermato. Ti avviseremo via email prima del lancio di Socra." : "Consenso revocato. Non riceverai altre comunicazioni di pre-lancio su questo indirizzo."}</div>
       : !ready ? <p role="status">Preparazione del link…</p> : !hasToken ? <p role="alert">Il link è incompleto. <Link href="/prelancio">Torna alla richiesta di avviso</Link>.</p>

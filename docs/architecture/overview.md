@@ -1,5 +1,13 @@
 # Architettura frontend Socra
 
+## Accessibilità del 19/12/2026
+
+La pagina pubblica `/accessibilita` è resa sul server nel layout pubblico e resta accessibile senza account. Il contatto apre il programma di posta solo su richiesta. Nessun nuovo endpoint, cookie, invio automatico o dipendenza runtime. Le regole d’uso e la valutazione del perimetro sono nelle wiki 01 e 08 di Socra-BE.
+
+Il menu pubblico scorre entro lo spazio disponibile, si chiude all’uscita del focus e restituisce il focus al pulsante con Esc. Il collegamento di salto porta il focus su main anche nel pre-lancio. Nelle FAQ le categorie vanno a capo e il primo elemento raggiungibile nel pannello è la prima domanda. Le preferenze usano lo stato esistente per conservare un punto di navigazione dopo la scelta. I gruppi del matching distinguono persona e tema senza introdurre una regione per ogni risultato. Il portafoglio usa i colori semantici del tema.
+
+[Test browser in CI](../../tests/e2e/accessibility.spec.ts) con API simulate e [audit locale](../../scripts/audit-accessibility.mjs) con API reali su fixture. `npm run audit:accessibility` richiede Chrome, due frontend di produzione su loopback con API isolate e la fixture multi-goal del [collaudo UX](../testing/ux-review.md) nel backend adiacente. `PUBLIC_PORT` predefinita 3219 per pre-lancio, `COMMUNITY_PORT` 3220 per community aperta. Evitare dati e provider reali. Il rapporto e le schermate della fixture restano in `output/playwright/accessibility`. Solo test automatici, con controlli incompleti da rivedere separatamente.
+
 ## Pagine pubbliche e privacy, 18/12/2026
 
 La pagina `/cookie` e [StatisticsChoice](../../components/StatisticsChoice.tsx) usano un [unico stato per origine](../../lib/statistics-choice.ts), aggiornato nella scheda e tra schede. Nessun identificativo di analisi. [Contatori](../../components/PrelaunchInteractions.tsx) e [modulo](../../components/PrelaunchSignup.tsx) attendono fase, disponibilità e scelta. Il controllo finale subito prima del fetch esclude anche callback tardive. La preferenza non raggiunge il backend e non condiziona gli invii email. Le regole, i contratti e la vista dei componenti sono nelle wiki 06, 07, 11 e 13 di Socra-BE sul ramo di rilascio.

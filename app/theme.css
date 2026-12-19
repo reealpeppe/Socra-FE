@@ -10,7 +10,7 @@
   --ink: #20272e;
   --muted: #62676e;
   --line: #e4e3df;
-  --control-line: #8d9295;
+  --control-line: #81868a;
   --paper: #f8f8f6;
   --card: #fff;
   --navy: #20272e;
@@ -90,7 +90,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline-offset: 4px;
 }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 2px; }
-input::placeholder, textarea::placeholder { color: #73777b; opacity: 1; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 svg { stroke-width: 1.7; }
 
 .app-shell { background: var(--paper); grid-template-columns: 252px minmax(0, 1fr); }
@@ -214,6 +214,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--honey-ink); }
   .topbar { padding-inline: 28px; }
 }
 @media (max-width: 960px) {
+  html:has(.app-shell .mobile-nav) { scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
   .app-shell { grid-template-columns: minmax(0, 1fr); }
   .sidebar { display: none; }
   .mobile-nav { display: flex; justify-content: space-around; background: #fff; border-top: 1px solid var(--line); box-shadow: none; padding-bottom: env(safe-area-inset-bottom); }
