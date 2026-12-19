@@ -66,12 +66,14 @@ try {
   async function visit(origin,path,label=path) {
     const response=await page.goto(origin+path);
     assert.ok(response.ok(),path+" HTTP "+response.status());
-    // The session boundary may still be showing a placeholder after navigation.
-    await page.locator("main h1").first().waitFor();
+    // The initial session check has its own heading outside the authenticated shell.
+    const heading = accountPages.includes(path) ? ".app-shell main h1" : "main h1";
+    await page.locator(heading).first().waitFor();
     if (path === "/wallet") await page.locator(".wallet-tx-badge").first().waitFor();
     if (path === "/matching") await page.locator("[data-person-id]").first().waitFor();
     if (path === "/faq") await page.getByRole("tablist").waitFor();
-    await page.waitForTimeout(500);
+    if (path === "/settings") await page.locator("#mentor-alert-email").waitFor({state:"attached"});
+    await page.waitForLoadState("networkidle");
     await check(label);
   }
   for(const path of [...pages, "/accessibilita"]) {
@@ -100,4 +102,5 @@ try {
  await writeFile(output+"/report.json",JSON.stringify({axe:axe.version,rows},null,2));
  await browser.close();
 }
+assert.equal(rows.length, widths.length * (pages.length+accountPages.length+2) + widths.filter(w=>w<800).length);
 if(rows.some(r=>r.violations.length || r.overflow || !r.skip || r.target!==1 || r.main!==1 || r.headings!==1)) process.exitCode=1;
